@@ -254,26 +254,29 @@ class DecisionTable:
             d0, m0 = coords[0]
             d_min = min(dc.lo for dc, _ in coords)
             d_max = max(dc.hi for dc, _ in coords)
-            d_span = f"discount ∈ [{d_min:g}..{d_max:g}]"
+            d_span = f"скидка {d_min:g}%" if d_min == d_max else f"скидка {d_min:g}–{d_max:g}%"
             if m0 is None:
-                region_desc = f"{d_span}, margin IS NULL (отсутствует)"
+                region_desc = f"{d_span}, маржа не указана"
                 sample_m = None
             else:
                 m_non_null = [mc for _, mc in coords if mc is not None]
                 m_min = min(mc.lo for mc in m_non_null)
                 m_max = max(mc.hi for mc in m_non_null)
-                region_desc = f"{d_span}, margin ∈ [{m_min:g}..{m_max:g}] (напр. {d0.fmt()} × {m0.fmt()})"
+                m_span = f"маржа {m_min:g}%" if m_min == m_max else f"маржа {m_min:g}–{m_max:g}%"
+                region_desc = f"{d_span}, {m_span}"
                 sample_m = m0.sample
 
             if kind == "GAP":
-                msg = f"Неполнота таблицы (пробел): область {region_desc} не покрыта ни одним правилом."
+                msg = f"Пробел в таблице: область ({region_desc}) не охвачена ни одним правилом."
             elif kind == "GAP_NULL":
-                msg = f"Не обработано отсутствие маржи: {region_desc}."
+                msg = f"Не задано действие при пустой марже ({d_span})."
             else:
-                msg = (
-                    f"Пересечение правил {', '.join(ids)} с разными вердиктами в области {region_desc} "
-                    f"({'ошибка для UNIQUE' if self.hit_policy == HitPolicy.UNIQUE else 'разрешается по приоритету PRIORITY'})."
+                mode_note = (
+                    "конфликт при проверке на уникальность правил"
+                    if self.hit_policy == HitPolicy.UNIQUE
+                    else "разрешается по приоритету строк"
                 )
+                msg = f"Пересечение нескольких правил ({len(ids)}) с разными решениями в области ({region_desc}; {mode_note})."
 
             issues.append(
                 StaticAnalysisIssue(

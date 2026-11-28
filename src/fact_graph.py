@@ -140,7 +140,7 @@ class FactGraphController:
             if node.is_change_request and not self.change_request_active:
                 nodes_view.append({
                     "fact_id": node.fact_id,
-                    "intent": "Изменение требований (этап CR пока не активирован)",
+                    "intent": "Обновлённый регламент (этап пока не активирован)",
                     "disclosed": False,
                     "locked": True,
                     "params": [],

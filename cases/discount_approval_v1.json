@@ -1,7 +1,7 @@
 {
   "case_id": "discount_approval_v1",
   "title": "Согласование коммерческой скидки и маржинальности заказа",
-  "description": "Кейс проверки навыков сбора требований: выявление инклюзивных/строгих границ, порога маржи, неполных данных и динамической смены требований (Change Request).",
+  "description": "Сбор бизнес-требований через диалог с заказчиком и автоматическая проверка таблицы правил на границах, неполноте данных и при смене условий.",
   "domain": {
     "discount_pct": {"min": 0.0, "max": 100.0},
     "margin_pct": {"min": 0.0, "max": 100.0}
@@ -13,40 +13,40 @@
       "keywords": ["услови", "скидк", "согласован", "правило соглас", "основные правил", "как работа", "расскаж", "задач", "регламент"],
       "requires": [],
       "response": "Скидку до десяти процентов менеджер может согласовать автоматически, если заказ остаётся достаточно маржинальным. В остальных случаях заказ отправляется руководителю.",
-      "revealed_params": ["Упомянуты порог скидки и условие по марже"]
+      "revealed_params": ["Порог скидки и условие по марже"]
     },
     {
       "fact_id": "discount_boundary_inclusive",
-      "intent": "Граница скидки (включительно / строго)",
+      "intent": "Граница скидки (включительно или строго)",
       "keywords": ["ровно 10", "включительн", "строг", "меньше ил", "предел скид", "10%", "10 процент"],
       "requires": ["base_rule_colloquial"],
-      "response": "Порог 10% включительный (discount <= 10%). Заказ со скидкой ровно 10% ещё проходит автоматически, если выполняется условие по марже.",
-      "revealed_params": ["discount <= 10.0% (включительно)"]
+      "response": "Порог 10% включительный: заказ со скидкой ровно 10% ещё проходит автоматически, если выполняется условие по марже.",
+      "revealed_params": ["Скидка ≤ 10% включительно"]
     },
     {
       "fact_id": "margin_threshold_inclusive",
       "intent": "Числовой порог маржинальности",
       "keywords": ["марж", "достаточн", "сколько марж", "процент марж", "минимальн марж"],
       "requires": ["base_rule_colloquial"],
-      "response": "Маржа после применения скидки должна быть не ниже 15% включительно (margin >= 15%). Если маржа строго меньше 15% — только на согласование руководителю.",
-      "revealed_params": ["margin >= 15.0% (включительно)"]
+      "response": "Маржа после применения скидки должна быть не ниже 15% включительно. Если маржа строго меньше 15% — заказ уходит на согласование руководителю.",
+      "revealed_params": ["Маржа ≥ 15% включительно"]
     },
     {
       "fact_id": "missing_margin_handling",
-      "intent": "Обработка отсутствующей маржи",
+      "intent": "Действие при отсутствии маржи",
       "keywords": ["нет марж", "не известн", "неизвестн", "пуст", "отсутств", "не посчитан", "null", "нет данн"],
       "requires": ["margin_threshold_inclusive"],
-      "response": "Если маржинальность заказа ещё не рассчитана (отсутствует / NULL), автоматическое согласование или отказ не принимаются — система обязана вернуть статус «УТОЧНИТЬ» (CLARIFY).",
-      "revealed_params": ["margin IS NULL -> CLARIFY"]
+      "response": "Если маржинальность заказа ещё не рассчитана, автоматическое согласование или передача руководителю не выполняются — система запрашивает уточнение.",
+      "revealed_params": ["Пустая маржа → «Уточнить»"]
     },
     {
       "fact_id": "change_request_discount_7",
-      "intent": "Смена требований (Change Request 10% -> 7%)",
+      "intent": "Изменение регламента (предел снижен до 7%)",
       "keywords": ["изменен", "новое правил", "change request", "актуальн", "снизил", "обновлен", "пересмотр"],
       "requires": ["discount_boundary_inclusive"],
       "is_change_request": true,
-      "response": "Введён новый регламент (Change Request): потолок автоматической скидки снижен с 10% до 7% включительно (discount <= 7%). Условие margin >= 15% и правило уточнения при пустой марже остаются в силе.",
-      "revealed_params": ["Change Request: discount <= 7.0%"]
+      "response": "Введён обновлённый регламент: порог автоматической скидки снижен с 10% до 7% включительно. Требование по марже от 15% и запрос уточнения при пустой марже остаются в силе.",
+      "revealed_params": ["Обновлённый предел скидки ≤ 7%"]
     }
   ],
   "reference_rules_v1": [
@@ -108,18 +108,18 @@
     }
   ],
   "boundary_tests_v1": [
-    {"test_id": "T1_normal", "discount": 5.0, "margin": 20.0, "expected": 1, "note": "Обычный допустимый случай (5% <= 10%, 20% >= 15%)", "related_facts": ["base_rule_colloquial"]},
-    {"test_id": "T2_both_boundaries", "discount": 10.0, "margin": 15.0, "expected": 1, "note": "Обе границы включены (ровно 10% и ровно 15%)", "related_facts": ["discount_boundary_inclusive", "margin_threshold_inclusive"]},
-    {"test_id": "T3_below_margin", "discount": 5.0, "margin": 14.0, "expected": 0, "note": "Низкая маржа (14% < 15%) при допустимой скидке", "related_facts": ["margin_threshold_inclusive"]},
-    {"test_id": "T4_small_discount_low_margin", "discount": 9.0, "margin": 10.0, "expected": 0, "note": "Небольшая скидка, но маржа 10% ниже порога 15%", "related_facts": ["margin_threshold_inclusive"]},
-    {"test_id": "T5_above_discount", "discount": 12.0, "margin": 20.0, "expected": 0, "note": "Превышен предел скидки (12% > 10%)", "related_facts": ["discount_boundary_inclusive"]},
-    {"test_id": "T6_both_violated", "discount": 12.0, "margin": 14.0, "expected": 0, "note": "Нарушены оба условия", "related_facts": ["discount_boundary_inclusive", "margin_threshold_inclusive"]}
+    {"test_id": "T1_normal", "title": "Обычный заказ в пределах лимита", "discount": 5.0, "margin": 20.0, "expected": 1, "note": "Скидка 5% не выше лимита 10%, маржа 20% выше порога 15%", "related_facts": ["base_rule_colloquial"]},
+    {"test_id": "T2_both_boundaries", "title": "Граничный заказ: ровно 10% и 15%", "discount": 10.0, "margin": 15.0, "expected": 1, "note": "Обе границы включены: скидка ровно 10% и маржа ровно 15% ещё проходят автоматически", "related_facts": ["discount_boundary_inclusive", "margin_threshold_inclusive"]},
+    {"test_id": "T3_below_margin", "title": "Небольшая скидка при низкой марже", "discount": 5.0, "margin": 14.0, "expected": 0, "note": "Скидка 5% допустима, но маржа 14% ниже минимальных 15%", "related_facts": ["margin_threshold_inclusive"]},
+    {"test_id": "T4_small_discount_low_margin", "title": "Критически низкая маржа (10%)", "discount": 9.0, "margin": 10.0, "expected": 0, "note": "Скидка 9% в пределах нормы, но маржа 10% ниже порога 15%", "related_facts": ["margin_threshold_inclusive"]},
+    {"test_id": "T5_above_discount", "title": "Превышен предел скидки (12%)", "discount": 12.0, "margin": 20.0, "expected": 0, "note": "Маржа высокая (20%), но скидка 12% превышает допустимые 10%", "related_facts": ["discount_boundary_inclusive"]},
+    {"test_id": "T6_both_violated", "title": "Нарушены оба ограничения", "discount": 12.0, "margin": 14.0, "expected": 0, "note": "Скидка выше 10% и маржа ниже 15% — заказ уходит руководителю", "related_facts": ["discount_boundary_inclusive", "margin_threshold_inclusive"]}
   ],
   "change_request_tests_v2": [
-    {"test_id": "CR1_ok_5_20", "discount": 5.0, "margin": 20.0, "expected": 1, "note": "В пределах нового порога <=7%", "related_facts": ["change_request_discount_7"]},
-    {"test_id": "CR2_boundary_7_20", "discount": 7.0, "margin": 20.0, "expected": 1, "note": "Граница нового порога ровно 7% включена", "related_facts": ["change_request_discount_7"]},
-    {"test_id": "CR3_affected_9_20", "discount": 9.0, "margin": 20.0, "expected": 0, "note": "Заказ со скидкой 9% затронут Change Request", "related_facts": ["change_request_discount_7"]},
-    {"test_id": "CR4_low_margin_6_14", "discount": 6.0, "margin": 14.0, "expected": 0, "note": "Порог маржи >=15% сохраняется", "related_facts": ["margin_threshold_inclusive"]},
-    {"test_id": "CR5_missing_margin", "discount": 5.0, "margin": null, "expected": "CLARIFY", "note": "Отсутствующая маржа должна требовать уточнения", "related_facts": ["missing_margin_handling"]}
+    {"test_id": "CR1_ok_5_20", "title": "Заказ в пределах нового лимита (5%)", "discount": 5.0, "margin": 20.0, "expected": 1, "note": "После снижения предела до 7% заказ со скидкой 5% и маржой 20% проходит автоматически", "related_facts": ["change_request_discount_7"]},
+    {"test_id": "CR2_boundary_7_20", "title": "Новая граница скидки: ровно 7%", "discount": 7.0, "margin": 20.0, "expected": 1, "note": "Порог 7% включительный: ровно 7% ещё согласуется автоматически", "related_facts": ["change_request_discount_7"]},
+    {"test_id": "CR3_affected_9_20", "title": "Скидка 9% по новому регламенту", "discount": 9.0, "margin": 20.0, "expected": 0, "note": "Раньше 9% проходило, но по новым вводным (до 7%) заказ требует согласования", "related_facts": ["change_request_discount_7"]},
+    {"test_id": "CR4_low_margin_6_14", "title": "Низкая маржа при скидке 6%", "discount": 6.0, "margin": 14.0, "expected": 0, "note": "Минимальный порог маржи 15% продолжает действовать", "related_facts": ["margin_threshold_inclusive"]},
+    {"test_id": "CR5_missing_margin", "title": "Отсутствуют данные о марже", "discount": 5.0, "margin": null, "expected": "CLARIFY", "note": "Когда маржа не рассчитана, система обязана запросить уточнение", "related_facts": ["missing_margin_handling"]}
   ]
 }

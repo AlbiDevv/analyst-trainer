@@ -26,7 +26,7 @@ class AppState:
     def presets(self) -> dict[str, Any]:
         return {
             "buggy_lt10": {
-                "label": "Ошибка: строго < 10%",
+                "label": "Ошибка: граница строго меньше 10%",
                 "hit_policy": "PRIORITY",
                 "rules": [
                     {"rule_id": "R0_NULL", "priority": 1, "discount_op": "ANY", "discount_val": None, "margin_op": "IS_NULL", "margin_val": None, "verdict": "CLARIFY"},
@@ -35,7 +35,7 @@ class AppState:
                 ],
             },
             "buggy_no_margin": {
-                "label": "Ошибка: забыта маржа",
+                "label": "Ошибка: не учтена проверка маржи",
                 "hit_policy": "PRIORITY",
                 "rules": [
                     {"rule_id": "R0_NULL", "priority": 1, "discount_op": "ANY", "discount_val": None, "margin_op": "IS_NULL", "margin_val": None, "verdict": "CLARIFY"},
@@ -44,7 +44,7 @@ class AppState:
                 ],
             },
             "buggy_gap_at_10": {
-                "label": "Ошибка: дыра при скидке = 10%",
+                "label": "Ошибка: пропущена скидка ровно 10%",
                 "hit_policy": "PRIORITY",
                 "rules": [
                     {"rule_id": "R0_NULL", "priority": 1, "discount_op": "ANY", "discount_val": None, "margin_op": "IS_NULL", "margin_val": None, "verdict": "CLARIFY"},
@@ -54,12 +54,12 @@ class AppState:
                 ],
             },
             "reference_v1": {
-                "label": "Эталон v1 (6/6)",
+                "label": "Эталон: основной регламент",
                 "hit_policy": "PRIORITY",
                 "rules": self.case_data["reference_rules_v1"],
             },
             "reference_cr_v2": {
-                "label": "Эталон Change Request v2 (5/5)",
+                "label": "Эталон: новые условия (лимит 7%)",
                 "hit_policy": "PRIORITY",
                 "rules": self.case_data["reference_rules_cr_v2"],
             },
@@ -175,6 +175,7 @@ def make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
                         actual, matched = table.evaluate(d_v, m_v)
                         test_outcomes.append({
                             "test_id": tc["test_id"],
+                            "title": tc.get("title", tc["note"]),
                             "discount": d_v,
                             "margin": m_v,
                             "expected": tc["expected"],
