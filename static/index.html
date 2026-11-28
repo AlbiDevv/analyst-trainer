@@ -3,787 +3,455 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Виртуальный заказчик — Тренажёр аналитика</title>
+  <title>Виртуальный заказчик — Тренажёр бизнес-аналитика</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --surface-muted: #f1f5f9;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --accent: #0f766e;
-      --accent-hover: #0d9488;
-      --accent-soft: #f0fdfa;
-      --accent-border: #99f6e4;
-      --pass: #059669;
-      --pass-soft: #ecfdf5;
-      --pass-border: #a7f3d0;
-      --warn: #b45309;
-      --warn-soft: #fffbeb;
-      --warn-border: #fde68a;
-      --fail: #dc2626;
-      --fail-soft: #fef2f2;
-      --fail-border: #fecaca;
-      --clarify: #0369a1;
-      --clarify-soft: #f0f9ff;
-      --clarify-border: #bae6fd;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
-      --radius: 14px;
+      --bg-app: #f0f2f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8f9fb;
+      --bg-header: #ffffff;
+      --rail-bg: #202731;
+      --rail-hover: #2d3746;
+      --rail-active: #0070e0;
+      --text-main: #1f2329;
+      --text-sec: #525c69;
+      --text-muted: #828b95;
+      --border: #dfe3e8;
+      --border-strong: #c8cfd6;
+      --primary: #0070e0;
+      --primary-hover: #005ec0;
+      --pass: #1f8446;
+      --pass-bg: #f2f9f5;
+      --fail: #c93b3b;
+      --fail-bg: #fdf4f4;
+      --warn: #946200;
+      --warn-bg: #fff9eb;
+      --clarify: #0b65a8;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
       font-family: var(--font);
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app-shell {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 18px 24px 28px;
+    .app-layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
     }
 
-    /* Top Navigation / Context Bar */
+    /* Slim Dark CRM Left Rail (amoCRM / Kaiten pattern) */
+    .left-rail {
+      width: 52px;
+      background: var(--rail-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rail-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .rail-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: #9aa5b4;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .rail-btn:hover {
+      background: var(--rail-hover);
+      color: #ffffff;
+    }
+
+    .rail-btn.active {
+      background: rgba(0, 112, 224, 0.22);
+      color: #6cb4ff;
+    }
+
+    /* Main Right Container */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Flat Top Application Header */
     .topbar {
+      height: 48px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 18px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
       flex-shrink: 0;
     }
 
-    .brand-text h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .brand-text .case-subtitle {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 1px;
-    }
-
-    .topbar-controls {
+    .breadcrumb {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+      min-width: 0;
     }
 
-    .segmented {
-      display: inline-flex;
-      background: var(--surface-muted);
-      padding: 3px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      gap: 2px;
-    }
-
-    .segmented button {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 6px 12px;
-      font-size: 12.5px;
+    .breadcrumb .root-name {
       font-weight: 600;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
+      color: var(--text-sec);
     }
 
-    .segmented button:hover {
-      color: var(--text);
+    .breadcrumb .sep {
+      color: var(--text-muted);
     }
 
-    .segmented button.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    .breadcrumb h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Buttons & Inputs */
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Classic Rectangular Controls */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 9px;
-      padding: 7px 14px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
       white-space: nowrap;
     }
 
     .btn:hover {
-      background: var(--surface-subtle);
-      border-color: #94a3b8;
+      background: var(--bg-subtle);
+      border-color: #aeb7c0;
     }
 
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--primary);
+      border-color: var(--primary);
       color: #ffffff;
+      font-weight: 600;
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
     }
 
-    .btn-ghost {
+    .btn-link {
       border-color: transparent;
       background: transparent;
-      color: var(--text-secondary);
+      color: var(--text-sec);
     }
 
-    .btn-ghost:hover {
-      background: var(--surface-muted);
+    .btn-link:hover {
+      background: var(--bg-app);
+      color: var(--text-main);
       border-color: transparent;
-      color: var(--text);
     }
 
-    .select-ctrl {
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      height: 28px;
+      padding: 0 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sec);
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+    }
+
+    .mode-switch button:last-child {
+      border-right: none;
+    }
+
+    .mode-switch button.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .ctrl-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      padding: 7px 10px;
       outline: none;
       cursor: pointer;
     }
 
-    .select-ctrl:focus {
-      border-color: var(--accent);
+    .ctrl-select:focus {
+      border-color: var(--primary);
     }
 
-    /* Main 2-column Workspace */
-    .workspace {
+    /* Two-pane CRM Split Workspace */
+    .split-body {
+      flex: 1;
+      min-height: 0;
       display: grid;
-      grid-template-columns: 420px minmax(0, 1fr);
-      gap: 20px;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1fr) 400px;
     }
 
-    @media (max-width: 1080px) {
-      .workspace {
+    @media (max-width: 1100px) {
+      .app-layout, .main-area {
+        height: auto;
+        overflow: auto;
+      }
+      .split-body {
         grid-template-columns: 1fr;
       }
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
+    /* Left Main Workspace: Rules & Scenario Grid */
+    .work-pane {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
     }
 
-    .card-header {
-      padding: 13px 18px;
-      border-bottom: 1px solid var(--surface-muted);
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-bar {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: nowrap;
-    }
-
-    .card-title-group {
-      min-width: 0;
-    }
-
-    .card-title-group h2 {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.3;
-    }
-
-    .card-title-group p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    /* Left Column: Interview */
-    .interview-card {
-      display: flex;
-      flex-direction: column;
-      min-height: 680px;
-    }
-
-    @media (max-width: 1080px) {
-      .interview-card {
-        height: 620px;
-        min-height: 520px;
-      }
-    }
-
-    .progress-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .progress-trigger:hover {
-      background: #ccfbf1;
-    }
-
-    .progress-track {
-      height: 3px;
-      width: 100%;
-      background: var(--surface-muted);
-      flex-shrink: 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .facts-strip {
-      padding: 10px 20px;
-      background: var(--surface-subtle);
-      border-bottom: 1px solid var(--surface-muted);
-      flex-shrink: 0;
-    }
-
-    .facts-summary-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .facts-chips {
-      display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 7px;
     }
 
-    .fact-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 500;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--pass-soft);
-      color: #065f46;
-      border: 1px solid var(--pass-border);
-    }
-
-    .fact-chip.muted {
-      background: var(--surface);
-      color: var(--text-muted);
-      border-color: var(--border);
-    }
-
-    .facts-drawer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .facts-drawer.open {
-      display: flex;
-    }
-
-    .fact-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .fact-row.open {
-      border-color: var(--pass-border);
-      background: #f6fef9;
-    }
-
-    .fact-row-title {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .fact-row-detail {
-      font-size: 11.5px;
-      color: var(--accent);
-      margin-top: 2px;
-    }
-
-    .fact-state-tag {
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      color: var(--text-muted);
-    }
-
-    .fact-row.open .fact-state-tag {
-      color: var(--pass);
-    }
-
-    /* Chat Area */
-    .chat-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      background: #fafbfd;
-    }
-
-    .msg-row {
-      display: flex;
-      gap: 9px;
-      align-items: flex-end;
-      max-width: 92%;
-    }
-
-    .msg-row.user {
-      align-self: flex-end;
-      flex-direction: row-reverse;
-    }
-
-    .msg-row.notice {
-      align-self: stretch;
-      max-width: 100%;
-    }
-
-    .avatar {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-bottom: 2px;
-    }
-
-    .avatar.client {
-      background: #e2e8f0;
-      color: #334155;
-    }
-
-    .avatar.analyst {
-      background: #ccfbf1;
-      color: #0f766e;
-    }
-
-    .bubble {
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.44;
-      word-break: break-word;
-    }
-
-    .msg-row.client .bubble {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg-row.user .bubble {
-      background: var(--accent);
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-row.notice .bubble {
-      width: 100%;
-      background: var(--warn-soft);
-      border: 1px solid var(--warn-border);
-      color: #92400e;
-      font-size: 12.5px;
-      border-radius: 10px;
-    }
-
-    /* Composer Area */
-    .chat-footer {
-      padding: 12px 16px 15px;
-      border-top: 1px solid var(--surface-muted);
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-
-    .prompt-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .q-chip {
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .q-chip:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .composer {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 5px 6px 5px 13px;
-      background: var(--surface);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .composer:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
-    }
-
-    .composer input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      outline: none;
-      background: transparent;
-      font-family: inherit;
+    .panel-title {
       font-size: 13.5px;
-      color: var(--text);
-      padding: 6px 0;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
     }
 
-    .composer input::placeholder {
-      color: #94a3b8;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-muted);
-      color: var(--text);
-    }
-
-    .icon-btn.recording {
-      background: var(--fail-soft);
-      color: var(--fail);
-    }
-
-    .send-btn {
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .send-btn:hover {
-      background: var(--accent-hover);
-    }
-
-    /* Right Column Stack */
-    .right-column {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
-
-    .toolbar {
+    .panel-tools {
       display: flex;
       align-items: center;
       gap: 7px;
-      flex-wrap: nowrap;
-      flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 920px) {
-      .card-header {
-        flex-wrap: wrap;
-      }
-      .toolbar {
-        flex-wrap: wrap;
-      }
-    }
-
-    /* Decision Table */
-    .table-wrap {
-      padding: 6px 20px 10px;
+    /* Enterprise Data Grid for Decision Rules */
+    .grid-scroll {
       overflow-x: auto;
     }
 
-    table.rules-table {
+    table.grid-table {
       width: 100%;
-      border-collapse: separate;
-      border-spacing: 0 6px;
-      font-size: 13px;
+      border-collapse: collapse;
+      font-size: 12.5px;
     }
 
-    table.rules-table th {
+    table.grid-table th {
       text-align: left;
-      padding: 6px 8px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      color: var(--text-sec);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
       white-space: nowrap;
     }
 
-    table.rules-table tbody tr {
-      background: var(--surface-subtle);
-    }
-
-    table.rules-table tbody tr td {
-      padding: 6px 6px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+    table.grid-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #eef0f3;
       vertical-align: middle;
     }
 
-    table.rules-table tbody tr td:first-child {
-      border-left: 1px solid var(--border);
-      border-top-left-radius: 9px;
-      border-bottom-left-radius: 9px;
-      padding-left: 10px;
-      width: 38px;
+    table.grid-table tbody tr:last-child td {
+      border-bottom: none;
     }
 
-    table.rules-table tbody tr td:last-child {
-      border-right: 1px solid var(--border);
-      border-top-right-radius: 9px;
-      border-bottom-right-radius: 9px;
-      padding-right: 8px;
-      width: 38px;
-      text-align: right;
+    table.grid-table tbody tr:hover {
+      background: #fafbfd;
     }
 
-    .prio-badge {
-      display: inline-grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
+    .row-num {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 34px;
       font-variant-numeric: tabular-nums;
     }
 
-    table.rules-table select,
-    table.rules-table input[type="number"] {
+    table.grid-table select,
+    table.grid-table input[type="number"] {
       width: 100%;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--text);
-      background: var(--surface);
+      height: 28px;
+      padding: 0 7px;
       border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      padding: 6px 9px;
+      border-radius: 3px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
       outline: none;
     }
 
-    table.rules-table select:focus,
-    table.rules-table input[type="number"]:focus {
-      border-color: var(--accent);
+    table.grid-table select:focus,
+    table.grid-table input[type="number"]:focus {
+      border-color: var(--primary);
     }
 
-    table.rules-table input.num-input {
-      width: 82px;
+    table.grid-table input.num-cell {
+      width: 72px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    table.rules-table input.num-input:disabled {
+    table.grid-table input.num-cell:disabled {
       background: transparent;
       border-color: transparent;
       color: var(--text-muted);
       text-align: center;
-      cursor: default;
     }
 
-    .del-row-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+    .icon-del {
+      width: 24px;
+      height: 24px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 17px;
+      font-size: 16px;
       line-height: 1;
+      border-radius: 3px;
       cursor: pointer;
     }
 
-    .del-row-btn:hover {
-      background: var(--fail-soft);
+    .icon-del:hover {
+      background: var(--fail-bg);
       color: var(--fail);
     }
 
-    .table-footer {
-      padding: 12px 20px;
-      background: var(--surface-subtle);
-      border-top: 1px solid var(--surface-muted);
+    /* Verification Results Panel */
+    .results-panel {
+      flex: 1;
+      min-height: 340px;
+    }
+
+    .tabs-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .table-hint {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Verification Results & Tabs */
-    .tabs-header {
-      padding: 0 20px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 0 14px;
+      height: 40px;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
-    .tab-buttons {
+    .tabs-nav {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
+      height: 100%;
     }
 
     .tab-btn {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      height: 100%;
       border: none;
       background: transparent;
-      padding: 14px 2px;
+      padding: 0 2px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-sec);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .tab-btn:hover {
-      color: var(--text);
+      color: var(--text-main);
     }
 
     .tab-btn.active {
-      color: var(--text);
+      color: var(--primary);
     }
 
     .tab-btn.active::after {
@@ -793,459 +461,622 @@
       right: 0;
       bottom: -1px;
       height: 2px;
-      background: var(--accent);
-      border-radius: 2px 2px 0 0;
+      background: var(--primary);
     }
 
-    .score-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .score-pill.ok {
-      background: var(--pass-soft);
-      color: var(--pass);
-      border: 1px solid var(--pass-border);
-    }
-
-    .score-pill.bad {
-      background: var(--fail-soft);
-      color: var(--fail);
-      border: 1px solid var(--fail-border);
-    }
-
-    .suite-picker {
+    .suite-group {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 12px;
-      color: var(--text-muted);
-      padding: 8px 0;
+      color: var(--text-sec);
     }
 
-    .tab-panel {
+    .tab-pane {
       display: none;
-      padding: 16px 20px 20px;
+      flex: 1;
+      flex-direction: column;
     }
 
-    .tab-panel.active {
-      display: block;
+    .tab-pane.active {
+      display: flex;
     }
 
-    .status-banner {
+    .summary-bar {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .status-banner.ok {
-      background: var(--pass-soft);
-      border: 1px solid var(--pass-border);
-      color: #065f46;
-    }
-
-    .status-banner.bad {
-      background: var(--fail-soft);
-      border: 1px solid var(--fail-border);
-      color: #991b1b;
-    }
-
-    .issue-box {
-      padding: 10px 13px;
-      border-radius: 9px;
       font-size: 12.5px;
-      margin-bottom: 10px;
-      border: 1px solid var(--warn-border);
-      background: var(--warn-soft);
-      color: #92400e;
     }
 
-    .issue-box.gap {
-      border-color: var(--fail-border);
-      background: var(--fail-soft);
-      color: #991b1b;
-    }
-
-    .tests-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .test-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .test-card.pass-row {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 13px;
-    }
-
-    .test-card.fail {
-      border-color: var(--fail-border);
-      background: #fffafa;
-      padding: 11px 14px;
-    }
-
-    .test-main-inline {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex-wrap: wrap;
-    }
-
-    .test-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .test-heading {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 13px;
-      color: var(--text);
-    }
-
-    .dot-mark {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      display: inline-grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .dot-mark.pass {
-      background: var(--pass-soft);
-      color: var(--pass);
-    }
-
-    .dot-mark.fail {
-      background: var(--fail-soft);
-      color: var(--fail);
-    }
-
-    .param-tags {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .param-tag {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .test-note {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .verdict-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12px;
-    }
-
-    .verdict-pill {
+    .status-inline {
       display: inline-flex;
       align-items: center;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
+      gap: 7px;
       font-weight: 600;
     }
 
-    .verdict-pill.v-1 { background: var(--pass-soft); color: #065f46; border: 1px solid var(--pass-border); }
-    .verdict-pill.v-0 { background: var(--warn-soft); color: #92400e; border: 1px solid var(--warn-border); }
-    .verdict-pill.v-CLARIFY { background: var(--clarify-soft); color: var(--clarify); border: 1px solid var(--clarify-border); }
-    .verdict-pill.v-NONE { background: var(--fail-soft); color: var(--fail); border: 1px solid var(--fail-border); }
-
-    .trace-tip {
-      font-size: 12px;
-      color: #991b1b;
-      background: var(--fail-soft);
-      border-left: 3px solid var(--fail);
-      padding: 6px 10px;
-      border-radius: 0 7px 7px 0;
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
     }
 
-    /* 2D Decision Map */
-    .map-wrap {
+    .status-dot.ok { background: var(--pass); }
+    .status-dot.bad { background: var(--fail); }
+
+    .static-alert {
+      padding: 7px 14px;
+      border-bottom: 1px solid #f0dfb4;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 12px;
+    }
+
+    /* Verification Results Data Table */
+    table.verify-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.verify-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-sec);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      white-space: nowrap;
+    }
+
+    table.verify-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #eef0f3;
+      vertical-align: top;
+    }
+
+    table.verify-table tr.row-fail td {
+      background: var(--fail-bg);
+    }
+
+    table.verify-table tr.row-trace td {
+      background: #fff9f9;
+      padding: 6px 12px 9px 12px;
+      border-bottom: 1px solid #f2dada;
+      font-size: 12px;
+      color: #8f2424;
+    }
+
+    .st-pass {
+      color: var(--pass);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .st-fail {
+      color: var(--fail);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .num-col {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-sec);
+    }
+
+    .sc-title {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .sc-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .verdict-text {
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .verdict-diff {
+      color: var(--fail);
+      font-weight: 600;
+    }
+
+    /* Heatmap Pane */
+    .map-container {
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      position: relative;
     }
 
-    .heatmap-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-      padding: 12px;
-      overflow-x: auto;
+    .map-hover {
+      font-size: 12.5px;
+      color: var(--text-sec);
+      min-height: 18px;
     }
 
     canvas#heatmap {
       display: block;
       width: 100%;
-      max-width: 780px;
+      max-width: 760px;
       height: auto;
+      border: 1px solid var(--border);
     }
 
-    .legend {
+    .map-legend {
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--text-sec);
     }
 
-    .legend-item {
+    .map-legend span {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
+      width: 11px;
+      height: 11px;
       display: inline-block;
+      border-radius: 2px;
     }
 
-    .map-hover-info {
+    /* Right Panel: CRM Deal Fields + Feed/Chat (Bitrix24 / amoCRM pattern) */
+    .context-pane {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .fields-section {
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .section-head {
+      padding: 9px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 12.5px;
-      color: var(--text-secondary);
-      min-height: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-meta {
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--text-sec);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kv-list {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .kv-list td {
+      padding: 6px 14px;
+      border-bottom: 1px solid #f1f3f5;
+      vertical-align: top;
+    }
+
+    .kv-list tr:last-child td {
+      border-bottom: none;
+    }
+
+    .kv-key {
+      width: 132px;
+      color: var(--text-sec);
+      white-space: nowrap;
+    }
+
+    .kv-val {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .kv-val.empty {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Right Chat / Feed */
+    .chat-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-surface);
+    }
+
+    .feed-item {
+      display: flex;
+      flex-direction: column;
+      max-width: 90%;
+      gap: 2px;
+    }
+
+    .feed-item.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .feed-item.client {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .feed-item.notice {
+      align-self: stretch;
+      max-width: 100%;
+    }
+
+    .feed-sender {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .feed-msg {
+      padding: 8px 11px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+
+    .feed-item.client .feed-msg {
+      background: #f3f5f8;
+      border: 1px solid #e3e7ed;
+      color: var(--text-main);
+    }
+
+    .feed-item.user .feed-msg {
+      background: #eaf3ff;
+      border: 1px solid #c5ddfc;
+      color: var(--text-main);
+    }
+
+    .feed-item.notice .feed-msg {
+      background: var(--warn-bg);
+      border: 1px solid #f0dfb4;
+      color: var(--warn);
+      font-size: 12px;
+    }
+
+    .chat-dock {
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 9px 12px 11px;
+      flex-shrink: 0;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .q-link {
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+    }
+
+    .q-link:hover {
+      color: var(--primary-hover);
+      text-decoration-style: solid;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 3px 4px 3px 9px;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--primary);
+    }
+
+    .input-row input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      height: 28px;
+    }
+
+    .input-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .mic-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      border-radius: 3px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .mic-btn:hover {
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    .mic-btn.recording {
+      background: var(--fail-bg);
+      color: var(--fail);
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            <path d="M8 9h8"></path>
-            <path d="M8 13h5"></path>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Виртуальный заказчик</h1>
-          <div class="case-subtitle">Кейс: Согласование коммерческой скидки и маржинальности заказа</div>
-        </div>
-      </div>
+  <div class="app-layout">
+    <!-- Slim Left Navigation Rail -->
+    <aside class="left-rail" aria-label="Разделы">
+      <div class="rail-logo" title="Виртуальный заказчик">ВЗ</div>
+      <button id="rail-workspace" class="rail-btn active" type="button" title="Таблица правил и проверка">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="21" x2="9" y2="9"></line>
+        </svg>
+      </button>
+      <button id="rail-map" class="rail-btn" type="button" title="Карта решений 2D">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+      </button>
+    </aside>
 
-      <div class="topbar-controls">
-        <div class="segmented" role="group" aria-label="Режим регламента">
-          <button id="mode-base" class="active" type="button">Основной регламент</button>
-          <button id="mode-cr" type="button">Новые вводные: до 7%</button>
+    <!-- Main Workspace + Right CRM Panel -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span class="root-name">Виртуальный заказчик</span>
+          <span class="sep">/</span>
+          <h1>Согласование коммерческой скидки</h1>
         </div>
-        <button id="btn-reset" class="btn btn-ghost" type="button">Начать заново</button>
-      </div>
-    </header>
 
-    <main class="workspace">
-      <!-- Left Column: Interview with Stakeholder -->
-      <section class="card interview-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h2>Диалог с заказчиком</h2>
-            <p>Выясните условия согласования и граничные случаи</p>
+        <div class="topbar-actions">
+          <div class="mode-switch" role="group" aria-label="Этап регламента">
+            <button id="mode-base" class="active" type="button">Базовый регламент</button>
+            <button id="mode-cr" type="button">Новые вводные: до 7%</button>
           </div>
-          <button id="btn-facts-toggle" class="progress-trigger" type="button">
-            <span id="facts-count-label">0 / 4</span>
-            <span id="facts-chevron">▾</span>
-          </button>
+          <button id="btn-reset" class="btn btn-link" type="button">Сбросить</button>
+          <button id="btn-verify" class="btn btn-primary" type="button">Проверить правила</button>
         </div>
+      </header>
 
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill"></div>
-        </div>
-
-        <div class="facts-strip">
-          <div class="facts-summary-line">
-            <span id="facts-summary-caption">Зафиксированные параметры кейса</span>
-          </div>
-          <div id="facts-chips" class="facts-chips"></div>
-          <div id="facts-drawer" class="facts-drawer"></div>
-        </div>
-
-        <div id="chat-box" class="chat-feed">
-          <div class="msg-row client">
-            <div class="avatar client">КД</div>
-            <div class="bubble">
-              Здравствуйте! Я коммерческий директор. Уточните правила согласования скидок и граничные условия для заказа.
+      <div class="split-body">
+        <!-- Left: Decision Table Builder + Verification Table / 2D Map -->
+        <main class="work-pane">
+          <section class="panel">
+            <div class="panel-bar">
+              <h2 class="panel-title">Таблица бизнес-правил</h2>
+              <div class="panel-tools">
+                <select id="preset-select" class="ctrl-select" aria-label="Примеры таблиц">
+                  <option value="" disabled selected>Загрузить пример...</option>
+                </select>
+                <select id="hit-policy" class="ctrl-select" aria-label="Порядок проверки правил">
+                  <option value="PRIORITY">По приоритету строк</option>
+                  <option value="UNIQUE">Без пересечений</option>
+                </select>
+                <button id="btn-add-rule" class="btn" type="button">+ Добавить строку</button>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div class="chat-footer">
-          <div id="prompt-suggestions" class="prompt-suggestions">
-            <button class="q-chip" type="button" data-q="Расскажите общие правила согласования скидок">Общие правила</button>
-            <button class="q-chip" type="button" data-q="Скидка ровно 10% проходит автоматически?">Граница 10%</button>
-            <button class="q-chip" type="button" data-q="Какая маржа считается достаточной?">Порог маржи</button>
-            <button class="q-chip" type="button" data-q="Что делать, если маржа ещё не рассчитана?">Если маржи нет</button>
-          </div>
-
-          <div class="composer">
-            <input id="chat-input" type="text" placeholder="Задайте вопрос заказчику..." autocomplete="off" />
-            <button id="btn-mic" class="icon-btn" type="button" title="Голосовой ввод">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" x2="12" y1="19" y2="22"></line>
-              </svg>
-            </button>
-            <button id="btn-send" class="send-btn" type="button">
-              <span>Спросить</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Column: Decision Table + Verification -->
-      <section class="right-column">
-        <!-- Decision Table Builder -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>Таблица бизнес-правил</h2>
-              <p id="policy-caption">Правила проверяются сверху вниз, срабатывает первое совпадение</p>
+            <div class="grid-scroll">
+              <table class="grid-table">
+                <thead>
+                  <tr>
+                    <th>№</th>
+                    <th>Скидка на заказ</th>
+                    <th>Порог, %</th>
+                    <th>Маржа заказа</th>
+                    <th>Порог, %</th>
+                    <th>Решение системы</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="rules-body"></tbody>
+              </table>
             </div>
-            <div class="toolbar">
-              <select id="preset-select" class="select-ctrl" aria-label="Примеры таблиц">
-                <option value="" disabled selected>Загрузить пример...</option>
-              </select>
-              <select id="hit-policy" class="select-ctrl" aria-label="Порядок проверки правил">
-                <option value="PRIORITY">По приоритету строк</option>
-                <option value="UNIQUE">Без пересечений</option>
-              </select>
-              <button id="btn-add-rule" class="btn" type="button">+ Добавить правило</button>
-            </div>
-          </div>
+          </section>
 
-          <div class="table-wrap">
-            <table class="rules-table">
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Скидка на заказ</th>
-                  <th>Порог, %</th>
-                  <th>Маржа заказа</th>
-                  <th>Порог, %</th>
-                  <th>Итоговое решение</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="rules-body"></tbody>
+          <section class="panel results-panel">
+            <div class="tabs-bar">
+              <div class="tabs-nav" role="tablist">
+                <button id="tab-results-btn" class="tab-btn active" type="button" role="tab" aria-selected="true">
+                  <span>Проверка сценариев (<span id="score-text">—</span>)</span>
+                </button>
+                <button id="tab-map-btn" class="tab-btn" type="button" role="tab" aria-selected="false">
+                  Карта решений 2D
+                </button>
+              </div>
+
+              <div class="suite-group">
+                <span>Набор проверок:</span>
+                <select id="test-suite" class="ctrl-select" aria-label="Набор проверок">
+                  <option value="v1">Базовый регламент (6)</option>
+                  <option value="cr_v2">После смены требований (5)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="tab-results" class="tab-pane active">
+              <div class="summary-bar">
+                <div id="status-line" class="status-inline">
+                  <span class="status-dot ok"></span>
+                  <span>Выполните проверку таблицы.</span>
+                </div>
+                <div id="policy-hint" style="color: var(--text-muted); font-size: 12px;">
+                  Порядок срабатывания: сверху вниз
+                </div>
+              </div>
+              <div id="static-issues"></div>
+              <div class="grid-scroll">
+                <table class="verify-table">
+                  <thead>
+                    <tr>
+                      <th>Статус</th>
+                      <th>Сценарий</th>
+                      <th>Скидка</th>
+                      <th>Маржа</th>
+                      <th>Ожидается</th>
+                      <th>По таблице</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tests-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="tab-map" class="tab-pane">
+              <div class="map-container">
+                <div id="map-hover-info" class="map-hover">
+                  Наведите курсор на сетку, чтобы посмотреть решение таблицы для конкретной пары значений.
+                </div>
+                <canvas id="heatmap" width="760" height="290"></canvas>
+                <div class="map-legend">
+                  <span><i class="swatch" style="background:#1f8446"></i>Автосогласование</span>
+                  <span><i class="swatch" style="background:#e59500"></i>Направить руководителю</span>
+                  <span><i class="swatch" style="background:#0070e0"></i>Запросить уточнение</span>
+                  <span><i class="swatch" style="background:#cfd6de"></i>Пробел / конфликт правил</span>
+                  <span><i class="swatch" style="background:#c93b3b;border-radius:50%"></i>Расхождение на проверке</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Right Sidebar: CRM Properties + Stakeholder Feed -->
+        <aside class="context-pane">
+          <section class="fields-section">
+            <div class="section-head">
+              <span>Выявленные требования</span>
+              <span id="facts-counter" class="section-meta">0 из 4</span>
+            </div>
+            <table class="kv-list">
+              <tbody id="facts-kv-body"></tbody>
             </table>
-          </div>
+          </section>
 
-          <div class="table-footer">
-            <span class="table-hint">Сформулируйте правила по результатам интервью и проверьте их на граничных сценариях</span>
-            <button id="btn-verify" class="btn btn-primary" type="button">Проверить таблицу</button>
-          </div>
-        </div>
-
-        <!-- Tabbed Verification & 2D Map -->
-        <div class="card">
-          <div class="tabs-header">
-            <div class="tab-buttons" role="tablist">
-              <button id="tab-results-btn" class="tab-btn active" type="button" role="tab" aria-selected="true">
-                <span>Результаты проверки</span>
-                <span id="score-pill" class="score-pill bad">—</span>
-              </button>
-              <button id="tab-map-btn" class="tab-btn" type="button" role="tab" aria-selected="false">
-                <span>Карта решений 2D</span>
-              </button>
+          <section class="chat-section">
+            <div class="section-head">
+              <span>Диалог с заказчиком</span>
+              <span class="section-meta">Коммерческий директор</span>
             </div>
 
-            <div class="suite-picker">
-              <span>Набор проверок:</span>
-              <select id="test-suite" class="select-ctrl" aria-label="Набор проверок">
-                <option value="v1">Базовый регламент (6)</option>
-                <option value="cr_v2">После смены требований (5)</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="tab-results" class="tab-panel active">
-            <div id="status-banner" class="status-banner ok">Выполните проверку таблицы правил.</div>
-            <div id="static-issues"></div>
-            <div id="tests-list" class="tests-list"></div>
-          </div>
-
-          <div id="tab-map" class="tab-panel">
-            <div class="map-wrap">
-              <div class="map-hover-info" id="map-hover-info">
-                Наведите курсор на карту, чтобы увидеть решение вашей таблицы для конкретной пары скидки и маржи.
-              </div>
-              <div class="heatmap-box">
-                <canvas id="heatmap" width="760" height="300"></canvas>
-              </div>
-              <div class="legend">
-                <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Согласовать автоматически</span>
-                <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Направить руководителю</span>
-                <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>Запросить уточнение</span>
-                <span class="legend-item"><span class="swatch" style="background:#cbd5e1"></span>Пробел / конфликт правил</span>
-                <span class="legend-item"><span class="swatch" style="background:#dc2626;border-radius:50%"></span>Расхождение на проверке</span>
+            <div id="chat-box" class="chat-feed">
+              <div class="feed-item client">
+                <div class="feed-sender">Коммерческий директор</div>
+                <div class="feed-msg">
+                  Добрый день! Задайте вопросы по условиям автоматического согласования скидок, граничным значениям и исключениям.
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </main>
+
+            <div class="chat-dock">
+              <div id="prompt-suggestions" class="quick-links">
+                <span>Уточнить:</span>
+                <button class="q-link" type="button" data-q="Расскажите общие правила согласования скидок">общие правила</button>
+                <button class="q-link" type="button" data-q="Скидка ровно 10% проходит автоматически?">границу 10%</button>
+                <button class="q-link" type="button" data-q="Какая маржа считается достаточной?">порог маржи</button>
+                <button class="q-link" type="button" data-q="Что делать, если маржа ещё не рассчитана?">нет маржи</button>
+              </div>
+
+              <div class="input-row">
+                <input id="chat-input" type="text" placeholder="Введите вопрос заказчику..." autocomplete="off" />
+                <button id="btn-mic" class="mic-btn" type="button" title="Голосовой ввод">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" x2="12" y1="19" y2="22"></line>
+                  </svg>
+                </button>
+                <button id="btn-send" class="btn btn-primary" type="button">Отправить</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
   </div>
 
   <script>
-    const VERDICT_META = {
-      "1": { label: "Согласовать автоматически", cls: "v-1" },
-      "0": { label: "Направить руководителю", cls: "v-0" },
-      "CLARIFY": { label: "Запросить уточнение", cls: "v-CLARIFY" },
-      "NO_MATCH": { label: "Правило не найдено", cls: "v-NONE" },
-      "CONFLICT": { label: "Конфликт правил", cls: "v-NONE" },
+    const FIELD_LABELS = {
+      base_rule_colloquial: "Общие правила",
+      discount_boundary_inclusive: "Граница скидки",
+      margin_threshold_inclusive: "Порог маржи",
+      missing_margin_handling: "Пустая маржа",
+      change_request_discount_7: "Новый предел",
+    };
+
+    const VERDICT_LABELS = {
+      "1": "Автосогласование",
+      "0": "Руководителю",
+      "CLARIFY": "Уточнить данные",
+      "NO_MATCH": "Нет правила",
+      "CONFLICT": "Конфликт правил",
     };
 
     const DISC_OPS = [
@@ -1270,7 +1101,6 @@
 
     let appState = null;
     let currentRules = [];
-    let factsDrawerOpen = false;
     let lastHeatmapData = [];
     let lastFailuresData = [];
 
@@ -1278,8 +1108,8 @@
       return op !== "ANY" && op !== "IS_NULL" && op !== "NOT_NULL";
     }
 
-    function verdictMeta(v) {
-      return VERDICT_META[String(v)] || { label: String(v), cls: "v-NONE" };
+    function verdictText(v) {
+      return VERDICT_LABELS[String(v)] || String(v);
     }
 
     async function api(path, method = "GET", body = null) {
@@ -1293,97 +1123,63 @@
 
     function appendChat(text, role = "client") {
       const box = document.getElementById("chat-box");
-      const row = document.createElement("div");
-      row.className = "msg-row " + role;
+      const wrap = document.createElement("div");
+      wrap.className = "feed-item " + role;
 
-      if (role === "notice") {
-        const b = document.createElement("div");
-        b.className = "bubble";
-        b.textContent = text;
-        row.appendChild(b);
-      } else {
-        const av = document.createElement("div");
-        av.className = "avatar " + (role === "user" ? "analyst" : "client");
-        av.textContent = role === "user" ? "Вы" : "КД";
-        const b = document.createElement("div");
-        b.className = "bubble";
-        b.textContent = text;
-        row.append(av, b);
+      if (role !== "notice") {
+        const sender = document.createElement("div");
+        sender.className = "feed-sender";
+        sender.textContent = role === "user" ? "Вы" : "Коммерческий директор";
+        wrap.appendChild(sender);
       }
 
-      box.appendChild(row);
+      const msg = document.createElement("div");
+      msg.className = "feed-msg";
+      msg.textContent = text;
+      wrap.appendChild(msg);
+
+      box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
     }
 
     function renderFactGraph(fg) {
       const total = fg.total_visible_nodes || 0;
       const done = fg.disclosed_count || 0;
-      document.getElementById("facts-count-label").textContent = `Выяснено ${done}/${total}`;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("facts-counter").textContent = `${done} из ${total}`;
 
-      const chips = document.getElementById("facts-chips");
-      chips.innerHTML = "";
-      const disclosedNodes = fg.nodes.filter(n => n.disclosed);
-      const undisclosedVisible = fg.nodes.filter(n => !n.disclosed && !n.locked);
-
-      if (disclosedNodes.length === 0) {
-        const chip = document.createElement("span");
-        chip.className = "fact-chip muted";
-        chip.textContent = "Пока не выявлено ни одного ограничения — начните диалог";
-        chips.appendChild(chip);
-      } else {
-        disclosedNodes.forEach(n => {
-          const chip = document.createElement("span");
-          chip.className = "fact-chip";
-          const txt = (n.params && n.params.length > 0) ? n.params[0] : n.intent;
-          chip.textContent = `✓ ${txt}`;
-          chips.appendChild(chip);
-        });
-        if (undisclosedVisible.length > 0) {
-          const rest = document.createElement("span");
-          rest.className = "fact-chip muted";
-          rest.textContent = `Осталось уточнить: ${undisclosedVisible.length}`;
-          chips.appendChild(rest);
-        }
-      }
-
-      const drawer = document.getElementById("facts-drawer");
-      drawer.innerHTML = "";
+      const tbody = document.getElementById("facts-kv-body");
+      tbody.innerHTML = "";
       fg.nodes.filter(n => !n.locked).forEach(n => {
-        const row = document.createElement("div");
-        row.className = "fact-row" + (n.disclosed ? " open" : "");
-        const left = document.createElement("div");
-        const title = document.createElement("div");
-        title.className = "fact-row-title";
-        title.textContent = n.intent;
-        left.appendChild(title);
-        if (n.disclosed && n.params && n.params.length > 0) {
-          const det = document.createElement("div");
-          det.className = "fact-row-detail";
-          det.textContent = n.params.join(" · ");
-          left.appendChild(det);
+        const tr = document.createElement("tr");
+        const tdKey = document.createElement("td");
+        tdKey.className = "kv-key";
+        tdKey.textContent = FIELD_LABELS[n.fact_id] || n.intent;
+
+        const tdVal = document.createElement("td");
+        if (n.disclosed) {
+          tdVal.className = "kv-val";
+          tdVal.textContent = (n.params && n.params.length > 0) ? n.params.join(", ") : n.intent;
+        } else {
+          tdVal.className = "kv-val empty";
+          tdVal.textContent = "Не уточнено";
         }
-        const tag = document.createElement("span");
-        tag.className = "fact-state-tag";
-        tag.textContent = n.disclosed ? "Раскрыто" : "Не уточнено";
-        row.append(left, tag);
-        drawer.appendChild(row);
+
+        tr.append(tdKey, tdVal);
+        tbody.appendChild(tr);
       });
 
-      // Toggle CR quick button
       const suggestions = document.getElementById("prompt-suggestions");
-      let crChip = document.getElementById("q-chip-cr");
-      if (fg.change_request_active && !crChip) {
-        crChip = document.createElement("button");
-        crChip.id = "q-chip-cr";
-        crChip.type = "button";
-        crChip.className = "q-chip";
-        crChip.textContent = "Какое новое ограничение?";
-        crChip.onclick = () => sendQuestion("Какое новое правило действует после обновления регламента?");
-        suggestions.appendChild(crChip);
-      } else if (!fg.change_request_active && crChip) {
-        crChip.remove();
+      let crLink = document.getElementById("q-link-cr");
+      if (fg.change_request_active && !crLink) {
+        crLink = document.createElement("button");
+        crLink.id = "q-link-cr";
+        crLink.type = "button";
+        crLink.className = "q-link";
+        crLink.textContent = "новый предел скидки";
+        crLink.onclick = () => sendQuestion("Какое новое правило действует после обновления регламента?");
+        suggestions.appendChild(crLink);
+      } else if (!fg.change_request_active && crLink) {
+        crLink.remove();
       }
 
       document.getElementById("mode-base").classList.toggle("active", !fg.change_request_active);
@@ -1405,14 +1201,13 @@
       tbody.innerHTML = "";
       currentRules.forEach((rule, idx) => {
         const tr = document.createElement("tr");
-
-        // 1. Priority number
-        const tdNum = document.createElement("td");
-        tdNum.innerHTML = `<span class="prio-badge">${idx + 1}</span>`;
         rule.priority = idx + 1;
         if (!rule.rule_id) rule.rule_id = `RULE_${idx + 1}`;
 
-        // 2. Discount op
+        const tdNum = document.createElement("td");
+        tdNum.className = "row-num";
+        tdNum.textContent = idx + 1;
+
         const tdDop = document.createElement("td");
         const selDop = document.createElement("select");
         DISC_OPS.forEach(([val, label]) => {
@@ -1424,12 +1219,11 @@
         });
         tdDop.appendChild(selDop);
 
-        // 3. Discount value
         const tdDval = document.createElement("td");
         const inDval = document.createElement("input");
         inDval.type = "number";
         inDval.step = "0.5";
-        inDval.className = "num-input";
+        inDval.className = "num-cell";
         const dNeeds = opNeedsValue(rule.discount_op);
         inDval.disabled = !dNeeds;
         inDval.value = dNeeds && rule.discount_val !== null && rule.discount_val !== undefined ? rule.discount_val : "";
@@ -1452,7 +1246,6 @@
         };
         tdDval.appendChild(inDval);
 
-        // 4. Margin op
         const tdMop = document.createElement("td");
         const selMop = document.createElement("select");
         MARG_OPS.forEach(([val, label]) => {
@@ -1464,12 +1257,11 @@
         });
         tdMop.appendChild(selMop);
 
-        // 5. Margin value
         const tdMval = document.createElement("td");
         const inMval = document.createElement("input");
         inMval.type = "number";
         inMval.step = "0.5";
-        inMval.className = "num-input";
+        inMval.className = "num-cell";
         const mNeeds = opNeedsValue(rule.margin_op);
         inMval.disabled = !mNeeds;
         inMval.value = mNeeds && rule.margin_val !== null && rule.margin_val !== undefined ? rule.margin_val : "";
@@ -1492,7 +1284,6 @@
         };
         tdMval.appendChild(inMval);
 
-        // 6. Verdict
         const tdVer = document.createElement("td");
         const selVer = document.createElement("select");
         [
@@ -1511,12 +1302,13 @@
         };
         tdVer.appendChild(selVer);
 
-        // 7. Delete button
         const tdDel = document.createElement("td");
+        tdDel.style.width = "32px";
+        tdDel.style.textAlign = "right";
         const btnDel = document.createElement("button");
-        btnDel.className = "del-row-btn";
+        btnDel.className = "icon-del";
         btnDel.type = "button";
-        btnDel.title = "Удалить правило";
+        btnDel.title = "Удалить строку";
         btnDel.textContent = "×";
         btnDel.onclick = () => {
           currentRules.splice(idx, 1);
@@ -1540,43 +1332,31 @@
 
       const dMax = 16;
       const mMax = 24;
-      const padL = 44;
-      const padB = 30;
-      const padT = 12;
-      const padR = 16;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-      const cw = plotW / (dMax + 1);
-      const ch = plotH / (mMax + 1);
+      const padL = 42, padB = 28, padT = 10, padR = 14;
+      const cw = (W - padL - padR) / (dMax + 1);
+      const ch = (H - padT - padB) / (mMax + 1);
 
       cells.forEach(c => {
         const x = padL + c.d * cw;
         const y = padT + (mMax - c.m) * ch;
-        let col = "#cbd5e1";
-        if (c.conflict) {
-          col = "#94a3b8";
-        } else if (c.verdict === 1) {
-          col = "#10b981";
-        } else if (c.verdict === 0) {
-          col = "#f59e0b";
-        } else if (c.verdict === "CLARIFY") {
-          col = "#0284c7";
-        }
+        let col = "#cfd6de";
+        if (c.conflict) col = "#94a3b8";
+        else if (c.verdict === 1) col = "#1f8446";
+        else if (c.verdict === 0) col = "#e59500";
+        else if (c.verdict === "CLARIFY") col = "#0070e0";
         ctx.fillStyle = col;
-        ctx.fillRect(x + 0.7, y + 0.7, cw - 1.4, ch - 1.4);
+        ctx.fillRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
       });
 
-      ctx.fillStyle = "#475569";
+      ctx.fillStyle = "#525c69";
       ctx.font = "11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
       ctx.textAlign = "center";
       for (let d = 0; d <= dMax; d += 2) {
-        const x = padL + d * cw + cw / 2;
-        ctx.fillText(`${d}%`, x, H - 10);
+        ctx.fillText(`${d}%`, padL + d * cw + cw / 2, H - 8);
       }
       ctx.textAlign = "right";
       for (let m = 0; m <= mMax; m += 5) {
-        const y = padT + (mMax - m) * ch + ch * 0.75;
-        ctx.fillText(`${m}%`, padL - 8, y);
+        ctx.fillText(`${m}%`, padL - 7, padT + (mMax - m) * ch + ch * 0.72);
       }
 
       failures.forEach(f => {
@@ -1584,8 +1364,8 @@
         const x = padL + f.discount * cw + cw / 2;
         const y = padT + (mMax - f.margin) * ch + ch / 2;
         ctx.beginPath();
-        ctx.arc(x, y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = "#dc2626";
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#c93b3b";
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#ffffff";
@@ -1593,133 +1373,112 @@
       });
     }
 
-    function updatePolicyCaption() {
-      const hp = document.getElementById("hit-policy").value;
-      document.getElementById("policy-caption").textContent =
-        hp === "UNIQUE"
-          ? "Любые два правила не должны пересекаться по условиям"
-          : "Правила проверяются сверху вниз, срабатывает первое совпадение";
-    }
-
     async function runVerify() {
       const hit_policy = document.getElementById("hit-policy").value;
       const test_suite = document.getElementById("test-suite").value;
-      updatePolicyCaption();
+      document.getElementById("policy-hint").textContent =
+        hit_policy === "UNIQUE"
+          ? "Режим: правила не должны пересекаться"
+          : "Порядок срабатывания: сверху вниз";
 
       try {
-        const res = await api("/api/verify", "POST", {
-          rules: currentRules,
-          hit_policy,
-          test_suite,
-        });
+        const res = await api("/api/verify", "POST", { rules: currentRules, hit_policy, test_suite });
         const rep = res.report;
 
-        const scorePill = document.getElementById("score-pill");
-        scorePill.textContent = `${rep.passed_tests} из ${rep.total_tests}`;
-        scorePill.className = "score-pill " + (rep.is_valid ? "ok" : "bad");
+        document.getElementById("score-text").textContent = `${rep.passed_tests} из ${rep.total_tests}`;
 
-        const banner = document.getElementById("status-banner");
+        const statusLine = document.getElementById("status-line");
         if (rep.is_valid) {
-          banner.className = "status-banner ok";
-          banner.textContent = `✓ Таблица согласована: пробелов нет, пройдены все ${rep.total_tests} проверок`;
+          statusLine.innerHTML = `<span class="status-dot ok"></span><span>Проверено ${rep.total_tests} из ${rep.total_tests} сценариев — расхождений и пробелов нет</span>`;
         } else {
-          banner.className = "status-banner bad";
-          const issueCount = rep.static_issues.length;
-          const extra = issueCount > 0 ? ` · структурных замечаний: ${issueCount}` : "";
-          banner.textContent = `✕ Выявлено расхождение: пройдено ${rep.passed_tests} из ${rep.total_tests} проверок${extra}`;
+          const failedCnt = rep.total_tests - rep.passed_tests;
+          const issCnt = rep.static_issues.length;
+          const parts = [`Пройдено ${rep.passed_tests} из ${rep.total_tests} сценариев`];
+          if (failedCnt > 0) parts.push(`расхождений: ${failedCnt}`);
+          if (issCnt > 0) parts.push(`структурных замечаний: ${issCnt}`);
+          statusLine.innerHTML = `<span class="status-dot bad"></span><span>${parts.join(" · ")}</span>`;
         }
 
         const issuesDiv = document.getElementById("static-issues");
         issuesDiv.innerHTML = "";
         rep.static_issues.forEach(iss => {
-          const box = document.createElement("div");
-          box.className = "issue-box " + (iss.kind === "CONFLICT" ? "conflict" : "gap");
-          box.textContent = iss.message;
-          issuesDiv.appendChild(box);
+          const div = document.createElement("div");
+          div.className = "static-alert";
+          div.textContent = iss.message;
+          issuesDiv.appendChild(div);
         });
 
         const failById = {};
         rep.failures.forEach(f => { failById[f.test_id] = f; });
 
-        const list = document.getElementById("tests-list");
-        list.innerHTML = "";
-        const orderedOutcomes = [...res.test_outcomes].sort((a, b) => Number(a.passed) - Number(b.passed));
-        orderedOutcomes.forEach(t => {
-          const marginLabel = t.margin === null ? "Маржа не указана" : `Маржа ${t.margin}%`;
-          const actMeta = verdictMeta(t.actual);
-          const expMeta = verdictMeta(t.expected);
+        const tbody = document.getElementById("tests-body");
+        tbody.innerHTML = "";
+        const ordered = [...res.test_outcomes].sort((a, b) => Number(a.passed) - Number(b.passed));
 
-          if (t.passed) {
-            const card = document.createElement("div");
-            card.className = "test-card pass-row";
+        ordered.forEach(t => {
+          const tr = document.createElement("tr");
+          tr.className = t.passed ? "row-pass" : "row-fail";
 
-            const left = document.createElement("div");
-            left.className = "test-main-inline";
-            left.innerHTML = `<span class="dot-mark pass">✓</span><span class="test-heading">${t.title || t.note}</span><span class="param-tags"><span class="param-tag">Скидка ${t.discount}%</span><span class="param-tag">${marginLabel}</span></span>`;
+          const tdStatus = document.createElement("td");
+          tdStatus.innerHTML = t.passed
+            ? `<span class="st-pass">Пройден</span>`
+            : `<span class="st-fail">Ошибка</span>`;
 
-            const right = document.createElement("div");
-            right.innerHTML = `<span class="verdict-pill ${actMeta.cls}">${actMeta.label}</span>`;
-            card.append(left, right);
-            list.appendChild(card);
-            return;
-          }
+          const tdTitle = document.createElement("td");
+          tdTitle.innerHTML = `<div class="sc-title">${t.title || t.note}</div><div class="sc-desc">${t.note}</div>`;
 
-          const card = document.createElement("div");
-          card.className = "test-card fail";
+          const tdDisc = document.createElement("td");
+          tdDisc.className = "num-col";
+          tdDisc.textContent = `${t.discount}%`;
 
-          const top = document.createElement("div");
-          top.className = "test-top";
+          const tdMarg = document.createElement("td");
+          tdMarg.className = "num-col";
+          tdMarg.textContent = t.margin === null ? "Не указана" : `${t.margin}%`;
 
-          const heading = document.createElement("div");
-          heading.className = "test-heading";
-          heading.innerHTML = `<span class="dot-mark fail">!</span><span>${t.title || t.note}</span>`;
+          const tdExp = document.createElement("td");
+          tdExp.className = "verdict-text";
+          tdExp.textContent = verdictText(t.expected);
 
-          const tags = document.createElement("div");
-          tags.className = "param-tags";
-          tags.innerHTML = `<span class="param-tag">Скидка ${t.discount}%</span><span class="param-tag">${marginLabel}</span>`;
-          top.append(heading, tags);
+          const tdAct = document.createElement("td");
+          tdAct.className = t.passed ? "verdict-text" : "verdict-text verdict-diff";
+          tdAct.textContent = verdictText(t.actual);
 
-          const note = document.createElement("div");
-          note.className = "test-note";
-          note.textContent = t.note;
-
-          const verdicts = document.createElement("div");
-          verdicts.className = "verdict-row";
-          verdicts.innerHTML = `<span>Ожидалось:</span> <span class="verdict-pill ${expMeta.cls}">${expMeta.label}</span> <span>Получено:</span> <span class="verdict-pill ${actMeta.cls}">${actMeta.label}</span>`;
-
-          card.append(top, note, verdicts);
+          tr.append(tdStatus, tdTitle, tdDisc, tdMarg, tdExp, tdAct);
+          tbody.appendChild(tr);
 
           const fObj = failById[t.test_id];
           if (fObj) {
-            const tip = document.createElement("div");
-            tip.className = "trace-tip";
+            const trTrace = document.createElement("tr");
+            trTrace.className = "row-trace";
+            const tdTrace = document.createElement("td");
+            tdTrace.colSpan = 6;
             if (fObj.missed_in_interview && fObj.missed_in_interview.length > 0) {
-              const missedNames = fObj.missed_in_interview.map(m => `«${m.intent}»`).join(", ");
-              tip.textContent = `Причина расхождения: в диалоге не уточнён вопрос ${missedNames}.`;
+              const names = fObj.missed_in_interview.map(m => `«${m.intent}»`).join(", ");
+              tdTrace.textContent = `Причина: в диалоге с заказчиком не уточнён вопрос ${names}.`;
             } else {
-              tip.textContent = "Причина расхождения: требование уже выяснено в диалоге, но неточно перенесено в таблицу.";
+              tdTrace.textContent = "Причина: условие было выяснено в диалоге, но неточно задано в таблице правил.";
             }
-            card.appendChild(tip);
+            trTrace.appendChild(tdTrace);
+            tbody.appendChild(trTrace);
           }
-
-          list.appendChild(card);
         });
 
         drawHeatmap(res.heatmap, rep.failures);
       } catch (err) {
-        const banner = document.getElementById("status-banner");
-        banner.className = "status-banner bad";
-        banner.textContent = "Ошибка проверки: " + err.message;
+        const statusLine = document.getElementById("status-line");
+        statusLine.innerHTML = `<span class="status-dot bad"></span><span>Ошибка проверки: ${err.message}</span>`;
       }
     }
 
     function switchTab(name) {
-      const isResults = name === "results";
-      document.getElementById("tab-results-btn").classList.toggle("active", isResults);
-      document.getElementById("tab-map-btn").classList.toggle("active", !isResults);
-      document.getElementById("tab-results").classList.toggle("active", isResults);
-      document.getElementById("tab-map").classList.toggle("active", !isResults);
-      if (!isResults && lastHeatmapData.length > 0) {
+      const isRes = name === "results";
+      document.getElementById("tab-results-btn").classList.toggle("active", isRes);
+      document.getElementById("tab-map-btn").classList.toggle("active", !isRes);
+      document.getElementById("tab-results").classList.toggle("active", isRes);
+      document.getElementById("tab-map").classList.toggle("active", !isRes);
+      document.getElementById("rail-workspace").classList.toggle("active", isRes);
+      document.getElementById("rail-map").classList.toggle("active", !isRes);
+      if (!isRes && lastHeatmapData.length > 0) {
         drawHeatmap(lastHeatmapData, lastFailuresData);
       }
     }
@@ -1730,11 +1489,9 @@
       canvas.addEventListener("mousemove", ev => {
         if (!lastHeatmapData.length) return;
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const mx = (ev.clientX - rect.left) * scaleX;
-        const my = (ev.clientY - rect.top) * scaleY;
-        const padL = 44, padB = 30, padT = 12, padR = 16;
+        const mx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (ev.clientY - rect.top) * (canvas.height / rect.height);
+        const padL = 42, padB = 28, padT = 10, padR = 14;
         const cw = (canvas.width - padL - padR) / 17;
         const ch = (canvas.height - padT - padB) / 25;
         const d = Math.floor((mx - padL) / cw);
@@ -1742,8 +1499,8 @@
         if (d < 0 || d > 16 || m < 0 || m > 24) return;
         const cell = lastHeatmapData.find(c => c.d === d && c.m === m);
         if (!cell) return;
-        const vm = cell.conflict ? { label: "Конфликт правил" } : verdictMeta(cell.verdict);
-        info.textContent = `Точка: скидка ${d}%, маржа ${m}% → ${vm.label}`;
+        const vLabel = cell.conflict ? "Конфликт правил" : verdictText(cell.verdict);
+        info.textContent = `Скидка ${d}%, маржа ${m}% — ${vLabel}`;
       });
     }
 
@@ -1752,7 +1509,7 @@
         const res = await api("/api/change-request", "POST", {});
         renderFactGraph(res.fact_graph);
         document.getElementById("test-suite").value = "cr_v2";
-        appendChat("Поступили новые вводные от руководства: условия по максимальной скидке изменились. Уточните актуальный порог в диалоге и обновите таблицу правил.", "notice");
+        appendChat("Поступили новые вводные: руководство изменило предельный размер автоматической скидки. Уточните новое условие в диалоге.", "notice");
         await runVerify();
       } else {
         document.getElementById("test-suite").value = "v1";
@@ -1785,33 +1542,22 @@
         if (!preset) return;
         currentRules = JSON.parse(JSON.stringify(preset.rules));
         document.getElementById("hit-policy").value = preset.hit_policy;
-        if (key === "reference_cr_v2") {
-          document.getElementById("test-suite").value = "cr_v2";
-        } else {
-          document.getElementById("test-suite").value = "v1";
-        }
+        document.getElementById("test-suite").value = key === "reference_cr_v2" ? "cr_v2" : "v1";
         renderRules();
         await runVerify();
       };
 
-      // Load default flawed example to show boundary check clearly
       currentRules = JSON.parse(JSON.stringify(appState.presets.buggy_lt10.rules));
       presetSelect.value = "buggy_lt10";
       renderRules();
       await runVerify();
-
-      document.getElementById("btn-facts-toggle").onclick = () => {
-        factsDrawerOpen = !factsDrawerOpen;
-        document.getElementById("facts-drawer").classList.toggle("open", factsDrawerOpen);
-        document.getElementById("facts-chevron").textContent = factsDrawerOpen ? "▴" : "▾";
-      };
 
       document.getElementById("btn-send").onclick = () => sendQuestion(document.getElementById("chat-input").value);
       document.getElementById("chat-input").addEventListener("keydown", e => {
         if (e.key === "Enter") sendQuestion(e.target.value);
       });
 
-      document.querySelectorAll(".q-chip").forEach(btn => {
+      document.querySelectorAll(".q-link").forEach(btn => {
         btn.onclick = () => sendQuestion(btn.dataset.q);
       });
 
@@ -1831,17 +1577,17 @@
       document.getElementById("btn-verify").onclick = runVerify;
       document.getElementById("hit-policy").onchange = runVerify;
       document.getElementById("test-suite").onchange = runVerify;
-
       document.getElementById("mode-base").onclick = () => activateMode("base");
       document.getElementById("mode-cr").onclick = () => activateMode("cr");
-
       document.getElementById("tab-results-btn").onclick = () => switchTab("results");
       document.getElementById("tab-map-btn").onclick = () => switchTab("map");
+      document.getElementById("rail-workspace").onclick = () => switchTab("results");
+      document.getElementById("rail-map").onclick = () => switchTab("map");
 
       document.getElementById("btn-reset").onclick = async () => {
         const res = await api("/api/reset", "POST", {});
         document.getElementById("chat-box").innerHTML =
-          '<div class="msg-row client"><div class="avatar client">КД</div><div class="bubble">Диалог начат заново. Уточните правила согласования скидок и граничные значения.</div></div>';
+          '<div class="feed-item client"><div class="feed-sender">Коммерческий директор</div><div class="feed-msg">Диалог сброшен. Задайте вопросы по правилам согласования скидок.</div></div>';
         document.getElementById("test-suite").value = "v1";
         renderFactGraph(res.fact_graph);
         await runVerify();
@@ -1849,23 +1595,20 @@
 
       bindCanvasHover();
 
-      // Web Speech API voice input
       const micBtn = document.getElementById("btn-mic");
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       micBtn.onclick = () => {
         if (!SpeechRec) {
-          appendChat("Голосовой ввод в браузере поддерживается в актуальном Chrome или Edge — воспользуйтесь текстовым полем.", "notice");
+          appendChat("Голосовой ввод поддерживается в Chrome или Edge — используйте текстовое поле.", "notice");
           return;
         }
         const rec = new SpeechRec();
         rec.lang = "ru-RU";
         rec.interimResults = false;
         micBtn.classList.add("recording");
-        rec.onresult = ev => {
-          sendQuestion(ev.results[0][0].transcript);
-        };
-        rec.onerror = () => { micBtn.classList.remove("recording"); };
-        rec.onend = () => { micBtn.classList.remove("recording"); };
+        rec.onresult = ev => sendQuestion(ev.results[0][0].transcript);
+        rec.onerror = () => micBtn.classList.remove("recording");
+        rec.onend = () => micBtn.classList.remove("recording");
         rec.start();
       };
     }
