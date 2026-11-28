@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Виртуальный заказчик — тренажёр аналитика и верификатор таблиц</title>
+  <style>
+    :root {
+      --navy: #142c3e;
+      --navy-soft: #1d3d54;
+      --teal: #126c56;
+      --teal-soft: #e6f4ef;
+      --bg: #f3f7f6;
+      --card: #ffffff;
+      --border: #d4e0dc;
+      --text: #1c262e;
+      --muted: #5d6e78;
+      --orange: #d97706;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 24px;
+      border-bottom: 4px solid var(--teal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-tag {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8adec4;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .header-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(138,222,196,0.35);
+      color: #e6f4ef;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.42fr 1.08fr;
+      gap: 14px;
+      padding: 14px 18px 20px;
+      max-width: 1720px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1240px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(20,44,62,0.05);
+    }
+    .panel-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-head.teal { background: var(--teal); }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .panel-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .fact-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fact-badge {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      color: var(--muted);
+    }
+    .fact-badge.open {
+      background: var(--teal-soft);
+      border-color: #93d5be;
+      color: var(--teal);
+      font-weight: 600;
+    }
+    .fact-badge.locked {
+      border-style: dashed;
+      opacity: 0.7;
+    }
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfdfc;
+      padding: 10px;
+      height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.8px;
+      max-width: 92%;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--navy);
+      color: #fff;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--teal-soft);
+      border: 1px solid #b8e0d2;
+      color: var(--text);
+    }
+    .msg.warn {
+      align-self: flex-start;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover { background: #eef5f2; border-color: var(--teal); }
+    button.primary {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+    button.primary:hover { background: #0e5644; }
+    button.accent {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+    }
+    button.accent:hover { background: #b45309; }
+    button.danger { color: var(--red); border-color: #fecaca; padding: 3px 7px; }
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    input[type="text"], input[type="number"], select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+    }
+    input[type="text"] { flex: 1; }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .preset-bar button { font-size: 11.5px; padding: 4px 8px; }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .rules-table th {
+      background: #eef4f2;
+      color: var(--navy);
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 2px solid var(--border);
+      font-size: 11.5px;
+    }
+    .rules-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid #edf2f0;
+      vertical-align: middle;
+    }
+    .rules-table input, .rules-table select {
+      width: 100%;
+      padding: 4px 4px;
+      font-size: 11.5px;
+    }
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-banner {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid;
+    }
+    .status-banner.ok { background: var(--green-soft); color: var(--green); border-color: #86efac; }
+    .status-banner.bad { background: var(--red-soft); color: var(--red); border-color: #fca5a5; }
+    .issue-box {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      border-left: 4px solid;
+    }
+    .issue-box.gap { background: #fef2f2; border-color: var(--red); color: #7f1d1d; }
+    .issue-box.conflict { background: #fffbeb; border-color: var(--orange); color: #78350f; }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .test-row.pass { background: #f7fcfa; border-color: #bde5d5; }
+    .test-row.fail { background: #fef2f2; border-color: #fecaca; }
+    .trace-tip {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #991b1b;
+      font-weight: 600;
+    }
+    .heatmap-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fbfdfc;
+    }
+    .heatmap-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    canvas#heatmap {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid #d9e4e0;
+    }
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-tag">Тренажёр системного и бизнес-аналитика · Модуль сбора и проверки требований</div>
+      <h1>«Виртуальный заказчик» — тренажёр сбора требований и верификатор таблиц решений</h1>
+    </div>
+    <div class="header-meta">
+      <span class="pill" id="cr-pill">Этап: Базовый регламент (v1)</span>
+      <button id="btn-cr" class="accent">Активировать Change Request (10% → 7%)</button>
+      <button id="btn-reset">Сбросить интервью</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Column 1: FSM Dialog -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>1. Интервью с заказчиком (FSM + Граф фактов)</h2>
+        <span id="facts-counter" class="pill">0 / 4</span>
+      </div>
+      <div class="panel-body">
+        <div class="fact-list" id="fact-list"></div>
+        <div class="chat-box" id="chat-box">
+          <div class="msg bot">
+            Здравствуйте! Я представляю коммерческий отдел. Задавайте вопросы про правила согласования скидок — я отвечу строго по регламенту (без домыслов).
+          </div>
+        </div>
+        <div class="quick-chips">
+          <button class="q-chip" data-q="Как в целом работает правило согласования скидки?">Общие условия</button>
+          <button class="q-chip" data-q="Порог 10 процентов включительно или строго?">Граница 10%</button>
+          <button class="q-chip" data-q="Какая минимальная маржа требуется?">Порог маржи</button>
+          <button class="q-chip" data-q="Что делать, если маржа не указана (отсутствует)?">Если нет маржи</button>
+          <button class="q-chip" data-q="Есть ли изменение регламента (Change Request)?">Уточнить CR</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Спросите заказчика о правилах и границах..." />
+          <button id="btn-mic" title="Голосовой ввод через Web Speech API">🎤 Голос</button>
+          <button id="btn-send" class="primary">Спросить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 2: DMN Decision Table Builder -->
+    <section class="panel">
+      <div class="panel-head teal">
+        <h2>2. Конструктор таблицы бизнес-правил (DMN)</h2>
+        <select id="hit-policy" aria-label="Hit Policy">
+          <option value="PRIORITY">Hit Policy: PRIORITY</option>
+          <option value="UNIQUE">Hit Policy: UNIQUE</option>
+        </select>
+      </div>
+      <div class="panel-body">
+        <div class="preset-bar" id="preset-bar"></div>
+        <div style="overflow-x:auto;">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th style="width:18%">Правило</th>
+                <th style="width:8%">Приор.</th>
+                <th style="width:12%">Скидка</th>
+                <th style="width:10%">%</th>
+                <th style="width:18%">Маржа</th>
+                <th style="width:10%">%</th>
+                <th style="width:19%">Вердикт</th>
+                <th style="width:5%"></th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+        <div class="toolbar-row">
+          <button id="btn-add-rule">+ Добавить правило</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="test-suite">
+              <option value="v1">Пакет тестов v1 (6 граничных)</option>
+              <option value="cr_v2">Пакет Change Request v2 (5 тестов)</option>
+            </select>
+            <button id="btn-verify" class="primary">Проверить таблицу</button>
+          </div>
+        </div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-title">
+            <span>2D-карта решений: Скидка (0–16%) × Маржа (0–24%)</span>
+            <span style="font-weight:400; color:var(--muted);">Красные точки = контрпримеры</span>
+          </div>
+          <canvas id="heatmap" width="460" height="250"></canvas>
+          <div class="legend">
+            <span><i class="swatch" style="background:#22c55e;"></i>Авто (1)</span>
+            <span><i class="swatch" style="background:#64748b;"></i>Руководителю (0)</span>
+            <span><i class="swatch" style="background:#ef4444;"></i>Пробел (GAP)</span>
+            <span><i class="swatch" style="background:#f59e0b;"></i>Конфликт правил</span>
+            <span><i class="swatch" style="background:#dc2626; border-radius:50%;"></i>Проваленный тест</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 3: Verifier & Traceability -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>3. Верификатор и трассировка к диалогу</h2>
+        <span id="score-pill" class="pill">—</span>
+      </div>
+      <div class="panel-body">
+        <div id="status-banner" class="status-banner ok">Загрузка...</div>
+        <div id="static-issues" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div style="font-weight:700; font-size:12.5px; color:var(--navy);">Результаты прогона скрытых тестов:</div>
+        <div id="tests-list" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto; max-height:380px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let appState = null;
+    let currentRules = [];
+
+    const DISCOUNT_OPS = ["ANY", "<=", "<", ">=", ">", "=="];
+    const MARGIN_OPS = ["ANY", ">=", ">", "<=", "<", "==", "IS_NULL", "NOT_NULL"];
+    const VERDICTS = [
+      { value: 1, label: "1 · Авто" },
+      { value: 0, label: "0 · Рук." },
+      { value: "CLARIFY", label: "Уточнить" }
+    ];
+
+    async function api(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Ошибка запроса");
+      return data;
+    }
+
+    function renderFactGraph(fg) {
+      const pill = document.getElementById("cr-pill");
+      pill.textContent = fg.change_request_active
+        ? "Этап: Change Request (10% → 7%)"
+        : "Этап: Базовый регламент (v1)";
+      document.getElementById("facts-counter").textContent = `${fg.disclosed_count} / ${fg.total_visible_nodes}`;
+
+      const list = document.getElementById("fact-list");
+      list.innerHTML = "";
+      fg.nodes.forEach(n => {
+        const span = document.createElement("span");
+        span.className = "fact-badge" + (n.disclosed ? " open" : "") + (n.locked ? " locked" : "");
+        if (n.disclosed) {
+          span.textContent = `✓ ${n.intent}: ${n.params.join(", ")}`;
+        } else if (n.locked) {
+          span.textContent = `🔒 ${n.intent}`;
+        } else {
+          span.textContent = `○ ${n.intent} (не уточнён)`;
+        }
+        list.appendChild(span);
+      });
+    }
+
+    function appendChat(text, cls) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg " + cls;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendQuestion(q) {
+      const text = q.trim();
+      if (!text) return;
+      appendChat(text, "user");
+      document.getElementById("chat-input").value = "";
+      try {
+        const res = await api("/api/chat", "POST", { question: text });
+        appendChat(res.turn.reply, res.turn.disclosed ? "bot" : "warn");
+        renderFactGraph(res.fact_graph);
+        await runVerify();
+      } catch (err) {
+        appendChat("Ошибка: " + err.message, "warn");
+      }
+    }
+
+    function renderRules() {
+      const tbody = document.getElementById("rules-tbody");
+      tbody.innerHTML = "";
+      currentRules.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+
+        const mkSelect = (opts, val, onChange, labels = null) => {
+          const s = document.createElement("select");
+          opts.forEach(o => {
+            const opt = document.createElement("option");
+            const ov = typeof o === "object" ? o.value : o;
+            const ol = typeof o === "object" ? o.label : (labels ? labels(o) : o);
+            opt.value = String(ov);
+            opt.textContent = ol;
+            if (String(ov) === String(val)) opt.selected = true;
+            s.appendChild(opt);
+          });
+          s.onchange = e => onChange(e.target.value);
+          return s;
+        };
+
+        const tdId = document.createElement("td");
+        const inpId = document.createElement("input");
+        inpId.type = "text";
+        inpId.value = r.rule_id;
+        inpId.onchange = e => { r.rule_id = e.target.value; };
+        tdId.appendChild(inpId);
+
+        const tdPri = document.createElement("td");
+        const inpPri = document.createElement("input");
+        inpPri.type = "number";
+        inpPri.value = r.priority;
+        inpPri.onchange = e => { r.priority = Number(e.target.value); };
+        tdPri.appendChild(inpPri);
+
+        const tdDOp = document.createElement("td");
+        tdDOp.appendChild(mkSelect(DISCOUNT_OPS, r.discount_op, val => {
+          r.discount_op = val;
+          if (val === "ANY") r.discount_val = null;
+          else if (r.discount_val === null) r.discount_val = 10;
+          renderRules();
+        }));
+
+        const tdDVal = document.createElement("td");
+        const inpDVal = document.createElement("input");
+        inpDVal.type = "number";
+        inpDVal.step = "0.5";
+        inpDVal.disabled = r.discount_op === "ANY";
+        inpDVal.value = r.discount_val ?? "";
+        inpDVal.onchange = e => { r.discount_val = e.target.value === "" ? null : Number(e.target.value); };
+        tdDVal.appendChild(inpDVal);
+
+        const tdMOp = document.createElement("td");
+        tdMOp.appendChild(mkSelect(MARGIN_OPS, r.margin_op, val => {
+          r.margin_op = val;
+          if (["ANY", "IS_NULL", "NOT_NULL"].includes(val)) r.margin_val = null;
+          else if (r.margin_val === null) r.margin_val = 15;
+          renderRules();
+        }));
+
+        const tdMVal = document.createElement("td");
+        const inpMVal = document.createElement("input");
+        inpMVal.type = "number";
+        inpMVal.step = "0.5";
+        inpMVal.disabled = ["ANY", "IS_NULL", "NOT_NULL"].includes(r.margin_op);
+        inpMVal.value = r.margin_val ?? "";
+        inpMVal.onchange = e => { r.margin_val = e.target.value === "" ? null : Number(e.target.value); };
+        tdMVal.appendChild(inpMVal);
+
+        const tdVer = document.createElement("td");
+        tdVer.appendChild(mkSelect(VERDICTS, r.verdict, val => {
+          r.verdict = (val === "0" || val === "1") ? Number(val) : val;
+        }));
+
+        const tdDel = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.className = "danger";
+        btnDel.textContent = "×";
+        btnDel.onclick = () => {
+          currentRules.splice(idx, 1);
+          renderRules();
+        };
+        tdDel.appendChild(btnDel);
+
+        tr.append(tdId, tdPri, tdDOp, tdDVal, tdMOp, tdMVal, tdVer, tdDel);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function drawHeatmap(cells, failures) {
+      const canvas = document.getElementById("heatmap");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const padL = 38, padB = 26, padT = 10, padR = 12;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const dMax = 16, mMax = 24;
+      const cw = plotW / (dMax + 1);
+      const ch = plotH / (mMax + 1);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      cells.forEach(c => {
+        const x = padL + c.d * cw;
+        const y = padT + (mMax - c.m) * ch;
+        if (c.verdict === "UNCOVERED") {
+          ctx.fillStyle = "#fca5a5";
+        } else if (c.verdict === "AMBIGUOUS") {
+          ctx.fillStyle = "#fbbf24";
+        } else if (c.verdict === 1) {
+          ctx.fillStyle = "#bbf7d0";
+        } else {
+          ctx.fillStyle = "#cbd5e1";
+        }
+        ctx.fillRect(x, y, cw - 0.8, ch - 0.8);
+      });
+
+      // Axes & ticks
+      ctx.fillStyle = "#1c262e";
+      ctx.font = "10.5px Segoe UI, sans-serif";
+      for (let d = 0; d <= dMax; d += 2) {
+        const x = padL + d * cw + cw / 2;
+        ctx.fillText(d + "%", x - 8, H - 8);
+      }
+      for (let m = 0; m <= mMax; m += 5) {
+        const y = padT + (mMax - m) * ch + ch * 0.7;
+        ctx.fillText(m + "%", 4, y);
+      }
+
+      // Overlay failed test counterexamples
+      failures.forEach(f => {
+        if (f.margin === null || f.discount > dMax || f.margin > mMax) return;
+        const x = padL + f.discount * cw + cw / 2;
+        const y = padT + (mMax - f.margin) * ch + ch / 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      });
+    }
+
+    async function runVerify() {
+      const hit_policy = document.getElementById("hit-policy").value;
+      const test_suite = document.getElementById("test-suite").value;
+      try {
+        const res = await api("/api/verify", "POST", {
+          rules: currentRules,
+          hit_policy,
+          test_suite,
+        });
+        const rep = res.report;
+        document.getElementById("score-pill").textContent = `${rep.passed_tests} / ${rep.total_tests} тестов`;
+        const banner = document.getElementById("status-banner");
+        if (rep.is_valid) {
+          banner.className = "status-banner ok";
+          banner.textContent = `✓ Таблица верифицирована: 0 пробелов, пройдены все ${rep.total_tests} скрытых тестов`;
+        } else {
+          banner.className = "status-banner bad";
+          banner.textContent = `✕ Выявлены нарушения: пройдено ${rep.passed_tests} из ${rep.total_tests} тестов`;
+        }
+
+        const issuesDiv = document.getElementById("static-issues");
+        issuesDiv.innerHTML = "";
+        rep.static_issues.forEach(iss => {
+          const box = document.createElement("div");
+          box.className = "issue-box " + (iss.kind === "CONFLICT" ? "conflict" : "gap");
+          box.textContent = iss.message;
+          issuesDiv.appendChild(box);
+        });
+
+        const failById = {};
+        rep.failures.forEach(f => { failById[f.test_id] = f; });
+
+        const list = document.getElementById("tests-list");
+        list.innerHTML = "";
+        res.test_outcomes.forEach(t => {
+          const row = document.createElement("div");
+          row.className = "test-row " + (t.passed ? "pass" : "fail");
+          const left = document.createElement("div");
+          const marginTxt = t.margin === null ? "NULL" : `${t.margin}%`;
+          left.innerHTML = `<strong>${t.test_id}</strong> (скидка=${t.discount}%, маржа=${marginTxt})<br><span style="color:var(--muted)">${t.note}</span>`;
+          const fObj = failById[t.test_id];
+          if (fObj && fObj.missed_in_interview.length > 0) {
+            const missedNames = fObj.missed_in_interview.map(m => m.intent).join("; ");
+            const tip = document.createElement("div");
+            tip.className = "trace-tip";
+            tip.textContent = `↳ Трассировка к интервью: не уточнён факт — ${missedNames}`;
+            left.appendChild(tip);
+          } else if (fObj) {
+            const tip = document.createElement("div");
+            tip.className = "trace-tip";
+            tip.textContent = `↳ Факт в интервью раскрыт, но неверно перенесён в таблицу правил`;
+            left.appendChild(tip);
+          }
+
+          const right = document.createElement("div");
+          right.style.textAlign = "right";
+          right.style.whiteSpace = "nowrap";
+          right.innerHTML = t.passed
+            ? `<strong style="color:var(--green)">OK (${t.actual})</strong>`
+            : `<strong style="color:var(--red)">${t.actual} ≠ ${t.expected}</strong>`;
+
+          row.append(left, right);
+          list.appendChild(row);
+        });
+
+        drawHeatmap(res.heatmap, rep.failures);
+      } catch (err) {
+        const banner = document.getElementById("status-banner");
+        banner.className = "status-banner bad";
+        banner.textContent = "Ошибка проверки: " + err.message;
+      }
+    }
+
+    async function init() {
+      appState = await api("/api/state");
+      renderFactGraph(appState.fact_graph);
+      if (Array.isArray(appState.fact_graph.history) && appState.fact_graph.history.length > 0) {
+        appState.fact_graph.history.forEach(item => {
+          appendChat(item.question, "user");
+          appendChat(item.reply, item.disclosed ? "bot" : "warn");
+        });
+      }
+
+      const presetBar = document.getElementById("preset-bar");
+      Object.entries(appState.presets).forEach(([key, preset]) => {
+        const b = document.createElement("button");
+        b.textContent = preset.label;
+        b.onclick = () => {
+          currentRules = JSON.parse(JSON.stringify(preset.rules));
+          document.getElementById("hit-policy").value = preset.hit_policy;
+          if (key === "reference_cr_v2") {
+            document.getElementById("test-suite").value = "cr_v2";
+          } else if (key === "reference_v1" || key === "buggy_lt10") {
+            document.getElementById("test-suite").value = "v1";
+          }
+          renderRules();
+          runVerify();
+        };
+        presetBar.appendChild(b);
+      });
+
+      // Start on flawed preset so counterexample traceability is immediately demonstrable
+      currentRules = JSON.parse(JSON.stringify(appState.presets.buggy_lt10.rules));
+      renderRules();
+      await runVerify();
+
+      document.getElementById("btn-send").onclick = () => sendQuestion(document.getElementById("chat-input").value);
+      document.getElementById("chat-input").addEventListener("keydown", e => {
+        if (e.key === "Enter") sendQuestion(e.target.value);
+      });
+      document.querySelectorAll(".q-chip").forEach(btn => {
+        btn.onclick = () => sendQuestion(btn.dataset.q);
+      });
+      document.getElementById("btn-add-rule").onclick = () => {
+        currentRules.push({
+          rule_id: `R${currentRules.length + 1}_NEW`,
+          priority: currentRules.length + 1,
+          discount_op: "<=",
+          discount_val: 10,
+          margin_op: ">=",
+          margin_val: 15,
+          verdict: 1,
+        });
+        renderRules();
+      };
+      document.getElementById("btn-verify").onclick = runVerify;
+      document.getElementById("hit-policy").onchange = runVerify;
+      document.getElementById("test-suite").onchange = runVerify;
+
+      document.getElementById("btn-cr").onclick = async () => {
+        const res = await api("/api/change-request", "POST", {});
+        renderFactGraph(res.fact_graph);
+        document.getElementById("test-suite").value = "cr_v2";
+        appendChat("⚠ Внимание: поступил Change Request от руководства! Уточните обновлённые правила в диалоге и переключите пакет тестов на Change Request v2.", "warn");
+        await runVerify();
+      };
+
+      document.getElementById("btn-reset").onclick = async () => {
+        const res = await api("/api/reset", "POST", {});
+        document.getElementById("chat-box").innerHTML =
+          '<div class="msg bot">Интервью перезапущено. Задайте первый вопрос заказчику.</div>';
+        renderFactGraph(res.fact_graph);
+        await runVerify();
+      };
+
+      // Optional browser speech recognition (Web Speech API)
+      const micBtn = document.getElementById("btn-mic");
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        micBtn.title = "Распознавание речи в браузере поддерживается в Chrome / Edge";
+      }
+      micBtn.onclick = () => {
+        if (!SpeechRec) {
+          appendChat("Браузерный микрофон (Web Speech API) недоступен в текущей среде — используйте текстовый ввод или откройте в Chrome/Edge.", "warn");
+          return;
+        }
+        const rec = new SpeechRec();
+        rec.lang = "ru-RU";
+        rec.interimResults = false;
+        micBtn.textContent = "⏺ Слушаю...";
+        rec.onresult = ev => {
+          const spoken = ev.results[0][0].transcript;
+          sendQuestion(spoken);
+        };
+        rec.onerror = () => { micBtn.textContent = "🎤 Голос"; };
+        rec.onend = () => { micBtn.textContent = "🎤 Голос"; };
+        rec.start();
+      };
+    }
+
+    init();
+  </script>
+</body>
+</html>
