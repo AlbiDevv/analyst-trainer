@@ -3,583 +3,1520 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Виртуальный заказчик — тренажёр аналитика и верификатор таблиц</title>
+  <title>Виртуальный заказчик — Тренажёр аналитика</title>
   <style>
     :root {
-      --navy: #142c3e;
-      --navy-soft: #1d3d54;
-      --teal: #126c56;
-      --teal-soft: #e6f4ef;
-      --bg: #f3f7f6;
-      --card: #ffffff;
-      --border: #d4e0dc;
-      --text: #1c262e;
-      --muted: #5d6e78;
-      --orange: #d97706;
-      --red: #dc2626;
-      --red-soft: #fef2f2;
-      --green: #15803d;
-      --green-soft: #f0fdf4;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f766e;
+      --accent-hover: #0d9488;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --pass: #059669;
+      --pass-soft: #ecfdf5;
+      --pass-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --fail: #dc2626;
+      --fail-soft: #fef2f2;
+      --fail-border: #fecaca;
+      --clarify: #0369a1;
+      --clarify-soft: #f0f9ff;
+      --clarify-border: #bae6fd;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 13.5px;
-      line-height: 1.45;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 24px;
-      border-bottom: 4px solid var(--teal);
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 24px 28px;
+    }
+
+    /* Top Navigation / Context Bar */
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-    }
-    .brand-tag {
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #8adec4;
-      font-weight: 700;
-    }
-    h1 {
-      margin: 2px 0 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .header-meta {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .pill {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(138,222,196,0.35);
-      color: #e6f4ef;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .workspace {
-      display: grid;
-      grid-template-columns: 1fr 1.42fr 1.08fr;
-      gap: 14px;
-      padding: 14px 18px 20px;
-      max-width: 1720px;
-      margin: 0 auto;
-    }
-    @media (max-width: 1240px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(20,44,62,0.05);
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .panel-head {
-      background: var(--navy);
-      color: #fff;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .panel-head.teal { background: var(--teal); }
-    .panel-head h2 {
+
+    .brand-text h1 {
       margin: 0;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.25;
     }
-    .panel-body {
-      padding: 12px 14px;
+
+    .brand-text .case-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .topbar-controls {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 10px;
-      flex: 1;
-    }
-    .fact-list {
-      display: flex;
       flex-wrap: wrap;
-      gap: 6px;
     }
-    .fact-badge {
-      font-size: 11.5px;
-      padding: 3px 8px;
-      border-radius: 6px;
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: #f8faf9;
-      color: var(--muted);
+      gap: 2px;
     }
-    .fact-badge.open {
-      background: var(--teal-soft);
-      border-color: #93d5be;
-      color: var(--teal);
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
-    .fact-badge.locked {
-      border-style: dashed;
-      opacity: 0.7;
-    }
-    .chat-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fbfdfc;
-      padding: 10px;
-      height: 330px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .msg {
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.8px;
-      max-width: 92%;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: var(--navy);
-      color: #fff;
-    }
-    .msg.bot {
-      align-self: flex-start;
-      background: var(--teal-soft);
-      border: 1px solid #b8e0d2;
+
+    .segmented button:hover {
       color: var(--text);
     }
-    .msg.warn {
-      align-self: flex-start;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #78350f;
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--navy);
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: background 0.12s, border-color 0.12s;
-    }
-    button:hover { background: #eef5f2; border-color: var(--teal); }
-    button.primary {
-      background: var(--teal);
-      color: #fff;
-      border-color: var(--teal);
-    }
-    button.primary:hover { background: #0e5644; }
-    button.accent {
-      background: var(--orange);
-      color: #fff;
-      border-color: var(--orange);
-    }
-    button.accent:hover { background: #b45309; }
-    button.danger { color: var(--red); border-color: #fecaca; padding: 3px 7px; }
-    .chat-input-row {
-      display: flex;
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 7px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
     }
-    input[type="text"], input[type="number"], select {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-muted);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    .select-ctrl {
       font-family: inherit;
       font-size: 12.5px;
+      font-weight: 500;
       color: var(--text);
-      background: #fff;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 10px;
+      outline: none;
+      cursor: pointer;
     }
-    input[type="text"] { flex: 1; }
-    .preset-bar {
+
+    .select-ctrl:focus {
+      border-color: var(--accent);
+    }
+
+    /* Main 2-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .card-title-group {
+      min-width: 0;
+    }
+
+    .card-title-group h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-title-group p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Left Column: Interview */
+    .interview-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 680px;
+    }
+
+    @media (max-width: 1080px) {
+      .interview-card {
+        height: 620px;
+        min-height: 520px;
+      }
+    }
+
+    .progress-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .progress-trigger:hover {
+      background: #ccfbf1;
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: var(--surface-muted);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .facts-strip {
+      padding: 10px 20px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--surface-muted);
+      flex-shrink: 0;
+    }
+
+    .facts-summary-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .facts-chips {
       display: flex;
       flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .fact-chip {
+      display: inline-flex;
+      align-items: center;
       gap: 5px;
-    }
-    .preset-bar button { font-size: 11.5px; padding: 4px 8px; }
-    .rules-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .rules-table th {
-      background: #eef4f2;
-      color: var(--navy);
-      text-align: left;
-      padding: 6px 6px;
-      border-bottom: 2px solid var(--border);
       font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--pass-soft);
+      color: #065f46;
+      border: 1px solid var(--pass-border);
     }
-    .rules-table td {
-      padding: 5px 4px;
-      border-bottom: 1px solid #edf2f0;
+
+    .fact-chip.muted {
+      background: var(--surface);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .facts-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .facts-drawer.open {
+      display: flex;
+    }
+
+    .fact-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .fact-row.open {
+      border-color: var(--pass-border);
+      background: #f6fef9;
+    }
+
+    .fact-row-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .fact-row-detail {
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .fact-state-tag {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .fact-row.open .fact-state-tag {
+      color: var(--pass);
+    }
+
+    /* Chat Area */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background: #fafbfd;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 9px;
+      align-items: flex-end;
+      max-width: 92%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.notice {
+      align-self: stretch;
+      max-width: 100%;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+
+    .avatar.client {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .avatar.analyst {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .bubble {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.44;
+      word-break: break-word;
+    }
+
+    .msg-row.client .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.notice .bubble {
+      width: 100%;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: #92400e;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    /* Composer Area */
+    .chat-footer {
+      padding: 12px 16px 15px;
+      border-top: 1px solid var(--surface-muted);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .prompt-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .q-chip {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .q-chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 5px 6px 5px 13px;
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      padding: 6px 0;
+    }
+
+    .composer input::placeholder {
+      color: #94a3b8;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .icon-btn.recording {
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .send-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Right Column Stack */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 920px) {
+      .card-header {
+        flex-wrap: wrap;
+      }
+      .toolbar {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Decision Table */
+    .table-wrap {
+      padding: 6px 20px 10px;
+      overflow-x: auto;
+    }
+
+    table.rules-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      font-size: 13px;
+    }
+
+    table.rules-table th {
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    table.rules-table tbody tr {
+      background: var(--surface-subtle);
+    }
+
+    table.rules-table tbody tr td {
+      padding: 6px 6px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
-    .rules-table input, .rules-table select {
-      width: 100%;
-      padding: 4px 4px;
-      font-size: 11.5px;
+
+    table.rules-table tbody tr td:first-child {
+      border-left: 1px solid var(--border);
+      border-top-left-radius: 9px;
+      border-bottom-left-radius: 9px;
+      padding-left: 10px;
+      width: 38px;
     }
-    .toolbar-row {
+
+    table.rules-table tbody tr td:last-child {
+      border-right: 1px solid var(--border);
+      border-top-right-radius: 9px;
+      border-bottom-right-radius: 9px;
+      padding-right: 8px;
+      width: 38px;
+      text-align: right;
+    }
+
+    .prio-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.rules-table select,
+    table.rules-table input[type="number"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 9px;
+      outline: none;
+    }
+
+    table.rules-table select:focus,
+    table.rules-table input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    table.rules-table input.num-input {
+      width: 82px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.rules-table input.num-input:disabled {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      text-align: center;
+      cursor: default;
+    }
+
+    .del-row-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .del-row-btn:hover {
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .table-footer {
+      padding: 12px 20px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--surface-muted);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
     }
-    .status-banner {
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 13px;
-      border: 1px solid;
-    }
-    .status-banner.ok { background: var(--green-soft); color: var(--green); border-color: #86efac; }
-    .status-banner.bad { background: var(--red-soft); color: var(--red); border-color: #fca5a5; }
-    .issue-box {
-      padding: 8px 10px;
-      border-radius: 7px;
+
+    .table-hint {
       font-size: 12px;
-      border-left: 4px solid;
+      color: var(--text-muted);
     }
-    .issue-box.gap { background: #fef2f2; border-color: var(--red); color: #7f1d1d; }
-    .issue-box.conflict { background: #fffbeb; border-color: var(--orange); color: #78350f; }
-    .test-row {
+
+    /* Verification Results & Tabs */
+    .tabs-header {
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
-    .test-row.pass { background: #f7fcfa; border-color: #bde5d5; }
-    .test-row.fail { background: #fef2f2; border-color: #fecaca; }
-    .trace-tip {
-      margin-top: 4px;
-      font-size: 11.5px;
-      color: #991b1b;
-      font-weight: 600;
-    }
-    .heatmap-wrap {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      background: #fbfdfc;
-    }
-    .heatmap-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    canvas#heatmap {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 4px;
-      border: 1px solid #d9e4e0;
-    }
-    .legend {
+
+    .tab-buttons {
       display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      padding: 14px 2px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .score-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-pill.ok {
+      background: var(--pass-soft);
+      color: var(--pass);
+      border: 1px solid var(--pass-border);
+    }
+
+    .score-pill.bad {
+      background: var(--fail-soft);
+      color: var(--fail);
+      border: 1px solid var(--fail-border);
+    }
+
+    .suite-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 16px 20px 20px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .status-banner.ok {
+      background: var(--pass-soft);
+      border: 1px solid var(--pass-border);
+      color: #065f46;
+    }
+
+    .status-banner.bad {
+      background: var(--fail-soft);
+      border: 1px solid var(--fail-border);
+      color: #991b1b;
+    }
+
+    .issue-box {
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-soft);
+      color: #92400e;
+    }
+
+    .issue-box.gap {
+      border-color: var(--fail-border);
+      background: var(--fail-soft);
+      color: #991b1b;
+    }
+
+    .tests-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .test-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .test-card.pass-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 13px;
+    }
+
+    .test-card.fail {
+      border-color: var(--fail-border);
+      background: #fffafa;
+      padding: 11px 14px;
+    }
+
+    .test-main-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .test-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
     }
+
+    .test-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .dot-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .dot-mark.pass {
+      background: var(--pass-soft);
+      color: var(--pass);
+    }
+
+    .dot-mark.fail {
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .param-tags {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .param-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .test-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .verdict-pill.v-1 { background: var(--pass-soft); color: #065f46; border: 1px solid var(--pass-border); }
+    .verdict-pill.v-0 { background: var(--warn-soft); color: #92400e; border: 1px solid var(--warn-border); }
+    .verdict-pill.v-CLARIFY { background: var(--clarify-soft); color: var(--clarify); border: 1px solid var(--clarify-border); }
+    .verdict-pill.v-NONE { background: var(--fail-soft); color: var(--fail); border: 1px solid var(--fail-border); }
+
+    .trace-tip {
+      font-size: 12px;
+      color: #991b1b;
+      background: var(--fail-soft);
+      border-left: 3px solid var(--fail);
+      padding: 6px 10px;
+      border-radius: 0 7px 7px 0;
+    }
+
+    /* 2D Decision Map */
+    .map-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .heatmap-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    canvas#heatmap {
+      display: block;
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
       display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      margin-right: 4px;
-      vertical-align: middle;
+    }
+
+    .map-hover-info {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      min-height: 20px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <div class="brand-tag">Тренажёр системного и бизнес-аналитика · Модуль сбора и проверки требований</div>
-      <h1>«Виртуальный заказчик» — тренажёр сбора требований и верификатор таблиц решений</h1>
-    </div>
-    <div class="header-meta">
-      <span class="pill" id="cr-pill">Этап: Базовый регламент (v1)</span>
-      <button id="btn-cr" class="accent">Активировать Change Request (10% → 7%)</button>
-      <button id="btn-reset">Сбросить интервью</button>
-    </div>
-  </header>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 9h8"></path>
+            <path d="M8 13h5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Виртуальный заказчик</h1>
+          <div class="case-subtitle">Кейс: Согласование коммерческой скидки и маржинальности заказа</div>
+        </div>
+      </div>
 
-  <main class="workspace">
-    <!-- Column 1: FSM Dialog -->
-    <section class="panel">
-      <div class="panel-head">
-        <h2>1. Интервью с заказчиком (FSM + Граф фактов)</h2>
-        <span id="facts-counter" class="pill">0 / 4</span>
+      <div class="topbar-controls">
+        <div class="segmented" role="group" aria-label="Режим регламента">
+          <button id="mode-base" class="active" type="button">Основной регламент</button>
+          <button id="mode-cr" type="button">Новые вводные: до 7%</button>
+        </div>
+        <button id="btn-reset" class="btn btn-ghost" type="button">Начать заново</button>
       </div>
-      <div class="panel-body">
-        <div class="fact-list" id="fact-list"></div>
-        <div class="chat-box" id="chat-box">
-          <div class="msg bot">
-            Здравствуйте! Я представляю коммерческий отдел. Задавайте вопросы про правила согласования скидок — я отвечу строго по регламенту (без домыслов).
-          </div>
-        </div>
-        <div class="quick-chips">
-          <button class="q-chip" data-q="Как в целом работает правило согласования скидки?">Общие условия</button>
-          <button class="q-chip" data-q="Порог 10 процентов включительно или строго?">Граница 10%</button>
-          <button class="q-chip" data-q="Какая минимальная маржа требуется?">Порог маржи</button>
-          <button class="q-chip" data-q="Что делать, если маржа не указана (отсутствует)?">Если нет маржи</button>
-          <button class="q-chip" data-q="Есть ли изменение регламента (Change Request)?">Уточнить CR</button>
-        </div>
-        <div class="chat-input-row">
-          <input type="text" id="chat-input" placeholder="Спросите заказчика о правилах и границах..." />
-          <button id="btn-mic" title="Голосовой ввод через Web Speech API">🎤 Голос</button>
-          <button id="btn-send" class="primary">Спросить</button>
-        </div>
-      </div>
-    </section>
+    </header>
 
-    <!-- Column 2: DMN Decision Table Builder -->
-    <section class="panel">
-      <div class="panel-head teal">
-        <h2>2. Конструктор таблицы бизнес-правил (DMN)</h2>
-        <select id="hit-policy" aria-label="Hit Policy">
-          <option value="PRIORITY">Hit Policy: PRIORITY</option>
-          <option value="UNIQUE">Hit Policy: UNIQUE</option>
-        </select>
-      </div>
-      <div class="panel-body">
-        <div class="preset-bar" id="preset-bar"></div>
-        <div style="overflow-x:auto;">
-          <table class="rules-table">
-            <thead>
-              <tr>
-                <th style="width:18%">Правило</th>
-                <th style="width:8%">Приор.</th>
-                <th style="width:12%">Скидка</th>
-                <th style="width:10%">%</th>
-                <th style="width:18%">Маржа</th>
-                <th style="width:10%">%</th>
-                <th style="width:19%">Вердикт</th>
-                <th style="width:5%"></th>
-              </tr>
-            </thead>
-            <tbody id="rules-tbody"></tbody>
-          </table>
-        </div>
-        <div class="toolbar-row">
-          <button id="btn-add-rule">+ Добавить правило</button>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <select id="test-suite">
-              <option value="v1">Пакет тестов v1 (6 граничных)</option>
-              <option value="cr_v2">Пакет Change Request v2 (5 тестов)</option>
-            </select>
-            <button id="btn-verify" class="primary">Проверить таблицу</button>
+    <main class="workspace">
+      <!-- Left Column: Interview with Stakeholder -->
+      <section class="card interview-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Диалог с заказчиком</h2>
+            <p>Выясните условия согласования и граничные случаи</p>
           </div>
+          <button id="btn-facts-toggle" class="progress-trigger" type="button">
+            <span id="facts-count-label">0 / 4</span>
+            <span id="facts-chevron">▾</span>
+          </button>
         </div>
-        <div class="heatmap-wrap">
-          <div class="heatmap-title">
-            <span>2D-карта решений: Скидка (0–16%) × Маржа (0–24%)</span>
-            <span style="font-weight:400; color:var(--muted);">Красные точки = контрпримеры</span>
-          </div>
-          <canvas id="heatmap" width="460" height="250"></canvas>
-          <div class="legend">
-            <span><i class="swatch" style="background:#22c55e;"></i>Авто (1)</span>
-            <span><i class="swatch" style="background:#64748b;"></i>Руководителю (0)</span>
-            <span><i class="swatch" style="background:#ef4444;"></i>Пробел (GAP)</span>
-            <span><i class="swatch" style="background:#f59e0b;"></i>Конфликт правил</span>
-            <span><i class="swatch" style="background:#dc2626; border-radius:50%;"></i>Проваленный тест</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Column 3: Verifier & Traceability -->
-    <section class="panel">
-      <div class="panel-head">
-        <h2>3. Верификатор и трассировка к диалогу</h2>
-        <span id="score-pill" class="pill">—</span>
-      </div>
-      <div class="panel-body">
-        <div id="status-banner" class="status-banner ok">Загрузка...</div>
-        <div id="static-issues" style="display:flex; flex-direction:column; gap:6px;"></div>
-        <div style="font-weight:700; font-size:12.5px; color:var(--navy);">Результаты прогона скрытых тестов:</div>
-        <div id="tests-list" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto; max-height:380px;"></div>
-      </div>
-    </section>
-  </main>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="facts-strip">
+          <div class="facts-summary-line">
+            <span id="facts-summary-caption">Зафиксированные параметры кейса</span>
+          </div>
+          <div id="facts-chips" class="facts-chips"></div>
+          <div id="facts-drawer" class="facts-drawer"></div>
+        </div>
+
+        <div id="chat-box" class="chat-feed">
+          <div class="msg-row client">
+            <div class="avatar client">КД</div>
+            <div class="bubble">
+              Здравствуйте! Я коммерческий директор. Уточните правила согласования скидок и граничные условия для заказа.
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-footer">
+          <div id="prompt-suggestions" class="prompt-suggestions">
+            <button class="q-chip" type="button" data-q="Расскажите общие правила согласования скидок">Общие правила</button>
+            <button class="q-chip" type="button" data-q="Скидка ровно 10% проходит автоматически?">Граница 10%</button>
+            <button class="q-chip" type="button" data-q="Какая маржа считается достаточной?">Порог маржи</button>
+            <button class="q-chip" type="button" data-q="Что делать, если маржа ещё не рассчитана?">Если маржи нет</button>
+          </div>
+
+          <div class="composer">
+            <input id="chat-input" type="text" placeholder="Задайте вопрос заказчику..." autocomplete="off" />
+            <button id="btn-mic" class="icon-btn" type="button" title="Голосовой ввод">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" x2="12" y1="19" y2="22"></line>
+              </svg>
+            </button>
+            <button id="btn-send" class="send-btn" type="button">
+              <span>Спросить</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Decision Table + Verification -->
+      <section class="right-column">
+        <!-- Decision Table Builder -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Таблица бизнес-правил</h2>
+              <p id="policy-caption">Правила проверяются сверху вниз, срабатывает первое совпадение</p>
+            </div>
+            <div class="toolbar">
+              <select id="preset-select" class="select-ctrl" aria-label="Примеры таблиц">
+                <option value="" disabled selected>Загрузить пример...</option>
+              </select>
+              <select id="hit-policy" class="select-ctrl" aria-label="Порядок проверки правил">
+                <option value="PRIORITY">По приоритету строк</option>
+                <option value="UNIQUE">Без пересечений</option>
+              </select>
+              <button id="btn-add-rule" class="btn" type="button">+ Добавить правило</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Скидка на заказ</th>
+                  <th>Порог, %</th>
+                  <th>Маржа заказа</th>
+                  <th>Порог, %</th>
+                  <th>Итоговое решение</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="rules-body"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span class="table-hint">Сформулируйте правила по результатам интервью и проверьте их на граничных сценариях</span>
+            <button id="btn-verify" class="btn btn-primary" type="button">Проверить таблицу</button>
+          </div>
+        </div>
+
+        <!-- Tabbed Verification & 2D Map -->
+        <div class="card">
+          <div class="tabs-header">
+            <div class="tab-buttons" role="tablist">
+              <button id="tab-results-btn" class="tab-btn active" type="button" role="tab" aria-selected="true">
+                <span>Результаты проверки</span>
+                <span id="score-pill" class="score-pill bad">—</span>
+              </button>
+              <button id="tab-map-btn" class="tab-btn" type="button" role="tab" aria-selected="false">
+                <span>Карта решений 2D</span>
+              </button>
+            </div>
+
+            <div class="suite-picker">
+              <span>Набор проверок:</span>
+              <select id="test-suite" class="select-ctrl" aria-label="Набор проверок">
+                <option value="v1">Базовый регламент (6)</option>
+                <option value="cr_v2">После смены требований (5)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="tab-results" class="tab-panel active">
+            <div id="status-banner" class="status-banner ok">Выполните проверку таблицы правил.</div>
+            <div id="static-issues"></div>
+            <div id="tests-list" class="tests-list"></div>
+          </div>
+
+          <div id="tab-map" class="tab-panel">
+            <div class="map-wrap">
+              <div class="map-hover-info" id="map-hover-info">
+                Наведите курсор на карту, чтобы увидеть решение вашей таблицы для конкретной пары скидки и маржи.
+              </div>
+              <div class="heatmap-box">
+                <canvas id="heatmap" width="760" height="300"></canvas>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Согласовать автоматически</span>
+                <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Направить руководителю</span>
+                <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>Запросить уточнение</span>
+                <span class="legend-item"><span class="swatch" style="background:#cbd5e1"></span>Пробел / конфликт правил</span>
+                <span class="legend-item"><span class="swatch" style="background:#dc2626;border-radius:50%"></span>Расхождение на проверке</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
-    let appState = null;
-    let currentRules = [];
+    const VERDICT_META = {
+      "1": { label: "Согласовать автоматически", cls: "v-1" },
+      "0": { label: "Направить руководителю", cls: "v-0" },
+      "CLARIFY": { label: "Запросить уточнение", cls: "v-CLARIFY" },
+      "NO_MATCH": { label: "Правило не найдено", cls: "v-NONE" },
+      "CONFLICT": { label: "Конфликт правил", cls: "v-NONE" },
+    };
 
-    const DISCOUNT_OPS = ["ANY", "<=", "<", ">=", ">", "=="];
-    const MARGIN_OPS = ["ANY", ">=", ">", "<=", "<", "==", "IS_NULL", "NOT_NULL"];
-    const VERDICTS = [
-      { value: 1, label: "1 · Авто" },
-      { value: 0, label: "0 · Рук." },
-      { value: "CLARIFY", label: "Уточнить" }
+    const DISC_OPS = [
+      ["ANY", "Любая"],
+      ["<=", "≤ не выше"],
+      ["<", "< строго ниже"],
+      [">=", "≥ не ниже"],
+      [">", "> выше"],
+      ["==", "= ровно"],
     ];
 
-    async function api(url, method = "GET", body = null) {
+    const MARG_OPS = [
+      ["ANY", "Любая"],
+      [">=", "≥ не ниже"],
+      [">", "> строго выше"],
+      ["<=", "≤ не выше"],
+      ["<", "< ниже"],
+      ["==", "= ровно"],
+      ["IS_NULL", "Не указана"],
+      ["NOT_NULL", "Заполнена"],
+    ];
+
+    let appState = null;
+    let currentRules = [];
+    let factsDrawerOpen = false;
+    let lastHeatmapData = [];
+    let lastFailuresData = [];
+
+    function opNeedsValue(op) {
+      return op !== "ANY" && op !== "IS_NULL" && op !== "NOT_NULL";
+    }
+
+    function verdictMeta(v) {
+      return VERDICT_META[String(v)] || { label: String(v), cls: "v-NONE" };
+    }
+
+    async function api(path, method = "GET", body = null) {
       const opts = { method, headers: { "Content-Type": "application/json" } };
       if (body !== null) opts.body = JSON.stringify(body);
-      const res = await fetch(url, opts);
+      const res = await fetch(path, opts);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Ошибка запроса");
       return data;
     }
 
-    function renderFactGraph(fg) {
-      const pill = document.getElementById("cr-pill");
-      pill.textContent = fg.change_request_active
-        ? "Этап: Change Request (10% → 7%)"
-        : "Этап: Базовый регламент (v1)";
-      document.getElementById("facts-counter").textContent = `${fg.disclosed_count} / ${fg.total_visible_nodes}`;
-
-      const list = document.getElementById("fact-list");
-      list.innerHTML = "";
-      fg.nodes.forEach(n => {
-        const span = document.createElement("span");
-        span.className = "fact-badge" + (n.disclosed ? " open" : "") + (n.locked ? " locked" : "");
-        if (n.disclosed) {
-          span.textContent = `✓ ${n.intent}: ${n.params.join(", ")}`;
-        } else if (n.locked) {
-          span.textContent = `🔒 ${n.intent}`;
-        } else {
-          span.textContent = `○ ${n.intent} (не уточнён)`;
-        }
-        list.appendChild(span);
-      });
-    }
-
-    function appendChat(text, cls) {
+    function appendChat(text, role = "client") {
       const box = document.getElementById("chat-box");
-      const div = document.createElement("div");
-      div.className = "msg " + cls;
-      div.textContent = text;
-      box.appendChild(div);
+      const row = document.createElement("div");
+      row.className = "msg-row " + role;
+
+      if (role === "notice") {
+        const b = document.createElement("div");
+        b.className = "bubble";
+        b.textContent = text;
+        row.appendChild(b);
+      } else {
+        const av = document.createElement("div");
+        av.className = "avatar " + (role === "user" ? "analyst" : "client");
+        av.textContent = role === "user" ? "Вы" : "КД";
+        const b = document.createElement("div");
+        b.className = "bubble";
+        b.textContent = text;
+        row.append(av, b);
+      }
+
+      box.appendChild(row);
       box.scrollTop = box.scrollHeight;
     }
 
-    async function sendQuestion(q) {
-      const text = q.trim();
-      if (!text) return;
-      appendChat(text, "user");
-      document.getElementById("chat-input").value = "";
-      try {
-        const res = await api("/api/chat", "POST", { question: text });
-        appendChat(res.turn.reply, res.turn.disclosed ? "bot" : "warn");
-        renderFactGraph(res.fact_graph);
-        await runVerify();
-      } catch (err) {
-        appendChat("Ошибка: " + err.message, "warn");
+    function renderFactGraph(fg) {
+      const total = fg.total_visible_nodes || 0;
+      const done = fg.disclosed_count || 0;
+      document.getElementById("facts-count-label").textContent = `Выяснено ${done}/${total}`;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+
+      const chips = document.getElementById("facts-chips");
+      chips.innerHTML = "";
+      const disclosedNodes = fg.nodes.filter(n => n.disclosed);
+      const undisclosedVisible = fg.nodes.filter(n => !n.disclosed && !n.locked);
+
+      if (disclosedNodes.length === 0) {
+        const chip = document.createElement("span");
+        chip.className = "fact-chip muted";
+        chip.textContent = "Пока не выявлено ни одного ограничения — начните диалог";
+        chips.appendChild(chip);
+      } else {
+        disclosedNodes.forEach(n => {
+          const chip = document.createElement("span");
+          chip.className = "fact-chip";
+          const txt = (n.params && n.params.length > 0) ? n.params[0] : n.intent;
+          chip.textContent = `✓ ${txt}`;
+          chips.appendChild(chip);
+        });
+        if (undisclosedVisible.length > 0) {
+          const rest = document.createElement("span");
+          rest.className = "fact-chip muted";
+          rest.textContent = `Осталось уточнить: ${undisclosedVisible.length}`;
+          chips.appendChild(rest);
+        }
       }
+
+      const drawer = document.getElementById("facts-drawer");
+      drawer.innerHTML = "";
+      fg.nodes.filter(n => !n.locked).forEach(n => {
+        const row = document.createElement("div");
+        row.className = "fact-row" + (n.disclosed ? " open" : "");
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "fact-row-title";
+        title.textContent = n.intent;
+        left.appendChild(title);
+        if (n.disclosed && n.params && n.params.length > 0) {
+          const det = document.createElement("div");
+          det.className = "fact-row-detail";
+          det.textContent = n.params.join(" · ");
+          left.appendChild(det);
+        }
+        const tag = document.createElement("span");
+        tag.className = "fact-state-tag";
+        tag.textContent = n.disclosed ? "Раскрыто" : "Не уточнено";
+        row.append(left, tag);
+        drawer.appendChild(row);
+      });
+
+      // Toggle CR quick button
+      const suggestions = document.getElementById("prompt-suggestions");
+      let crChip = document.getElementById("q-chip-cr");
+      if (fg.change_request_active && !crChip) {
+        crChip = document.createElement("button");
+        crChip.id = "q-chip-cr";
+        crChip.type = "button";
+        crChip.className = "q-chip";
+        crChip.textContent = "Какое новое ограничение?";
+        crChip.onclick = () => sendQuestion("Какое новое правило действует после обновления регламента?");
+        suggestions.appendChild(crChip);
+      } else if (!fg.change_request_active && crChip) {
+        crChip.remove();
+      }
+
+      document.getElementById("mode-base").classList.toggle("active", !fg.change_request_active);
+      document.getElementById("mode-cr").classList.toggle("active", Boolean(fg.change_request_active));
+    }
+
+    async function sendQuestion(text) {
+      const q = (text || "").trim();
+      if (!q) return;
+      document.getElementById("chat-input").value = "";
+      appendChat(q, "user");
+      const res = await api("/api/chat", "POST", { question: q });
+      appendChat(res.turn.reply, res.turn.disclosed ? "client" : "notice");
+      renderFactGraph(res.fact_graph);
     }
 
     function renderRules() {
-      const tbody = document.getElementById("rules-tbody");
+      const tbody = document.getElementById("rules-body");
       tbody.innerHTML = "";
-      currentRules.forEach((r, idx) => {
+      currentRules.forEach((rule, idx) => {
         const tr = document.createElement("tr");
 
-        const mkSelect = (opts, val, onChange, labels = null) => {
-          const s = document.createElement("select");
-          opts.forEach(o => {
-            const opt = document.createElement("option");
-            const ov = typeof o === "object" ? o.value : o;
-            const ol = typeof o === "object" ? o.label : (labels ? labels(o) : o);
-            opt.value = String(ov);
-            opt.textContent = ol;
-            if (String(ov) === String(val)) opt.selected = true;
-            s.appendChild(opt);
-          });
-          s.onchange = e => onChange(e.target.value);
-          return s;
+        // 1. Priority number
+        const tdNum = document.createElement("td");
+        tdNum.innerHTML = `<span class="prio-badge">${idx + 1}</span>`;
+        rule.priority = idx + 1;
+        if (!rule.rule_id) rule.rule_id = `RULE_${idx + 1}`;
+
+        // 2. Discount op
+        const tdDop = document.createElement("td");
+        const selDop = document.createElement("select");
+        DISC_OPS.forEach(([val, label]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = label;
+          if (rule.discount_op === val) opt.selected = true;
+          selDop.appendChild(opt);
+        });
+        tdDop.appendChild(selDop);
+
+        // 3. Discount value
+        const tdDval = document.createElement("td");
+        const inDval = document.createElement("input");
+        inDval.type = "number";
+        inDval.step = "0.5";
+        inDval.className = "num-input";
+        const dNeeds = opNeedsValue(rule.discount_op);
+        inDval.disabled = !dNeeds;
+        inDval.value = dNeeds && rule.discount_val !== null && rule.discount_val !== undefined ? rule.discount_val : "";
+        inDval.placeholder = dNeeds ? "10" : "—";
+        inDval.onchange = () => {
+          rule.discount_val = inDval.value === "" ? null : Number(inDval.value);
         };
+        selDop.onchange = () => {
+          rule.discount_op = selDop.value;
+          const need = opNeedsValue(rule.discount_op);
+          inDval.disabled = !need;
+          inDval.placeholder = need ? "10" : "—";
+          if (!need) {
+            rule.discount_val = null;
+            inDval.value = "";
+          } else if (rule.discount_val === null || rule.discount_val === undefined) {
+            rule.discount_val = 10;
+            inDval.value = 10;
+          }
+        };
+        tdDval.appendChild(inDval);
 
-        const tdId = document.createElement("td");
-        const inpId = document.createElement("input");
-        inpId.type = "text";
-        inpId.value = r.rule_id;
-        inpId.onchange = e => { r.rule_id = e.target.value; };
-        tdId.appendChild(inpId);
+        // 4. Margin op
+        const tdMop = document.createElement("td");
+        const selMop = document.createElement("select");
+        MARG_OPS.forEach(([val, label]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = label;
+          if (rule.margin_op === val) opt.selected = true;
+          selMop.appendChild(opt);
+        });
+        tdMop.appendChild(selMop);
 
-        const tdPri = document.createElement("td");
-        const inpPri = document.createElement("input");
-        inpPri.type = "number";
-        inpPri.value = r.priority;
-        inpPri.onchange = e => { r.priority = Number(e.target.value); };
-        tdPri.appendChild(inpPri);
+        // 5. Margin value
+        const tdMval = document.createElement("td");
+        const inMval = document.createElement("input");
+        inMval.type = "number";
+        inMval.step = "0.5";
+        inMval.className = "num-input";
+        const mNeeds = opNeedsValue(rule.margin_op);
+        inMval.disabled = !mNeeds;
+        inMval.value = mNeeds && rule.margin_val !== null && rule.margin_val !== undefined ? rule.margin_val : "";
+        inMval.placeholder = mNeeds ? "15" : "—";
+        inMval.onchange = () => {
+          rule.margin_val = inMval.value === "" ? null : Number(inMval.value);
+        };
+        selMop.onchange = () => {
+          rule.margin_op = selMop.value;
+          const need = opNeedsValue(rule.margin_op);
+          inMval.disabled = !need;
+          inMval.placeholder = need ? "15" : "—";
+          if (!need) {
+            rule.margin_val = null;
+            inMval.value = "";
+          } else if (rule.margin_val === null || rule.margin_val === undefined) {
+            rule.margin_val = 15;
+            inMval.value = 15;
+          }
+        };
+        tdMval.appendChild(inMval);
 
-        const tdDOp = document.createElement("td");
-        tdDOp.appendChild(mkSelect(DISCOUNT_OPS, r.discount_op, val => {
-          r.discount_op = val;
-          if (val === "ANY") r.discount_val = null;
-          else if (r.discount_val === null) r.discount_val = 10;
-          renderRules();
-        }));
-
-        const tdDVal = document.createElement("td");
-        const inpDVal = document.createElement("input");
-        inpDVal.type = "number";
-        inpDVal.step = "0.5";
-        inpDVal.disabled = r.discount_op === "ANY";
-        inpDVal.value = r.discount_val ?? "";
-        inpDVal.onchange = e => { r.discount_val = e.target.value === "" ? null : Number(e.target.value); };
-        tdDVal.appendChild(inpDVal);
-
-        const tdMOp = document.createElement("td");
-        tdMOp.appendChild(mkSelect(MARGIN_OPS, r.margin_op, val => {
-          r.margin_op = val;
-          if (["ANY", "IS_NULL", "NOT_NULL"].includes(val)) r.margin_val = null;
-          else if (r.margin_val === null) r.margin_val = 15;
-          renderRules();
-        }));
-
-        const tdMVal = document.createElement("td");
-        const inpMVal = document.createElement("input");
-        inpMVal.type = "number";
-        inpMVal.step = "0.5";
-        inpMVal.disabled = ["ANY", "IS_NULL", "NOT_NULL"].includes(r.margin_op);
-        inpMVal.value = r.margin_val ?? "";
-        inpMVal.onchange = e => { r.margin_val = e.target.value === "" ? null : Number(e.target.value); };
-        tdMVal.appendChild(inpMVal);
-
+        // 6. Verdict
         const tdVer = document.createElement("td");
-        tdVer.appendChild(mkSelect(VERDICTS, r.verdict, val => {
-          r.verdict = (val === "0" || val === "1") ? Number(val) : val;
-        }));
+        const selVer = document.createElement("select");
+        [
+          ["1", "Согласовать автоматически"],
+          ["0", "Направить руководителю"],
+          ["CLARIFY", "Запросить уточнение"],
+        ].forEach(([val, label]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = label;
+          if (String(rule.verdict) === val) opt.selected = true;
+          selVer.appendChild(opt);
+        });
+        selVer.onchange = () => {
+          rule.verdict = selVer.value === "CLARIFY" ? "CLARIFY" : Number(selVer.value);
+        };
+        tdVer.appendChild(selVer);
 
+        // 7. Delete button
         const tdDel = document.createElement("td");
         const btnDel = document.createElement("button");
-        btnDel.className = "danger";
+        btnDel.className = "del-row-btn";
+        btnDel.type = "button";
+        btnDel.title = "Удалить правило";
         btnDel.textContent = "×";
         btnDel.onclick = () => {
           currentRules.splice(idx, 1);
@@ -587,71 +1524,88 @@
         };
         tdDel.appendChild(btnDel);
 
-        tr.append(tdId, tdPri, tdDOp, tdDVal, tdMOp, tdMVal, tdVer, tdDel);
+        tr.append(tdNum, tdDop, tdDval, tdMop, tdMval, tdVer, tdDel);
         tbody.appendChild(tr);
       });
     }
 
     function drawHeatmap(cells, failures) {
+      lastHeatmapData = cells || [];
+      lastFailuresData = failures || [];
       const canvas = document.getElementById("heatmap");
       const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height;
-      const padL = 38, padB = 26, padT = 10, padR = 12;
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const dMax = 16;
+      const mMax = 24;
+      const padL = 44;
+      const padB = 30;
+      const padT = 12;
+      const padR = 16;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
-      const dMax = 16, mMax = 24;
       const cw = plotW / (dMax + 1);
       const ch = plotH / (mMax + 1);
-
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
 
       cells.forEach(c => {
         const x = padL + c.d * cw;
         const y = padT + (mMax - c.m) * ch;
-        if (c.verdict === "UNCOVERED") {
-          ctx.fillStyle = "#fca5a5";
-        } else if (c.verdict === "AMBIGUOUS") {
-          ctx.fillStyle = "#fbbf24";
+        let col = "#cbd5e1";
+        if (c.conflict) {
+          col = "#94a3b8";
         } else if (c.verdict === 1) {
-          ctx.fillStyle = "#bbf7d0";
-        } else {
-          ctx.fillStyle = "#cbd5e1";
+          col = "#10b981";
+        } else if (c.verdict === 0) {
+          col = "#f59e0b";
+        } else if (c.verdict === "CLARIFY") {
+          col = "#0284c7";
         }
-        ctx.fillRect(x, y, cw - 0.8, ch - 0.8);
+        ctx.fillStyle = col;
+        ctx.fillRect(x + 0.7, y + 0.7, cw - 1.4, ch - 1.4);
       });
 
-      // Axes & ticks
-      ctx.fillStyle = "#1c262e";
-      ctx.font = "10.5px Segoe UI, sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
       for (let d = 0; d <= dMax; d += 2) {
         const x = padL + d * cw + cw / 2;
-        ctx.fillText(d + "%", x - 8, H - 8);
+        ctx.fillText(`${d}%`, x, H - 10);
       }
+      ctx.textAlign = "right";
       for (let m = 0; m <= mMax; m += 5) {
-        const y = padT + (mMax - m) * ch + ch * 0.7;
-        ctx.fillText(m + "%", 4, y);
+        const y = padT + (mMax - m) * ch + ch * 0.75;
+        ctx.fillText(`${m}%`, padL - 8, y);
       }
 
-      // Overlay failed test counterexamples
       failures.forEach(f => {
         if (f.margin === null || f.discount > dMax || f.margin > mMax) return;
         const x = padL + f.discount * cw + cw / 2;
         const y = padT + (mMax - f.margin) * ch + ch / 2;
         ctx.beginPath();
-        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
         ctx.fillStyle = "#dc2626";
         ctx.fill();
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2;
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
       });
     }
 
+    function updatePolicyCaption() {
+      const hp = document.getElementById("hit-policy").value;
+      document.getElementById("policy-caption").textContent =
+        hp === "UNIQUE"
+          ? "Любые два правила не должны пересекаться по условиям"
+          : "Правила проверяются сверху вниз, срабатывает первое совпадение";
+    }
+
     async function runVerify() {
       const hit_policy = document.getElementById("hit-policy").value;
       const test_suite = document.getElementById("test-suite").value;
+      updatePolicyCaption();
+
       try {
         const res = await api("/api/verify", "POST", {
           rules: currentRules,
@@ -659,14 +1613,20 @@
           test_suite,
         });
         const rep = res.report;
-        document.getElementById("score-pill").textContent = `${rep.passed_tests} / ${rep.total_tests} тестов`;
+
+        const scorePill = document.getElementById("score-pill");
+        scorePill.textContent = `${rep.passed_tests} из ${rep.total_tests}`;
+        scorePill.className = "score-pill " + (rep.is_valid ? "ok" : "bad");
+
         const banner = document.getElementById("status-banner");
         if (rep.is_valid) {
           banner.className = "status-banner ok";
-          banner.textContent = `✓ Таблица верифицирована: 0 пробелов, пройдены все ${rep.total_tests} скрытых тестов`;
+          banner.textContent = `✓ Таблица согласована: пробелов нет, пройдены все ${rep.total_tests} проверок`;
         } else {
           banner.className = "status-banner bad";
-          banner.textContent = `✕ Выявлены нарушения: пройдено ${rep.passed_tests} из ${rep.total_tests} тестов`;
+          const issueCount = rep.static_issues.length;
+          const extra = issueCount > 0 ? ` · структурных замечаний: ${issueCount}` : "";
+          banner.textContent = `✕ Выявлено расхождение: пройдено ${rep.passed_tests} из ${rep.total_tests} проверок${extra}`;
         }
 
         const issuesDiv = document.getElementById("static-issues");
@@ -683,35 +1643,66 @@
 
         const list = document.getElementById("tests-list");
         list.innerHTML = "";
-        res.test_outcomes.forEach(t => {
-          const row = document.createElement("div");
-          row.className = "test-row " + (t.passed ? "pass" : "fail");
-          const left = document.createElement("div");
-          const marginTxt = t.margin === null ? "NULL" : `${t.margin}%`;
-          left.innerHTML = `<strong>${t.test_id}</strong> (скидка=${t.discount}%, маржа=${marginTxt})<br><span style="color:var(--muted)">${t.note}</span>`;
-          const fObj = failById[t.test_id];
-          if (fObj && fObj.missed_in_interview.length > 0) {
-            const missedNames = fObj.missed_in_interview.map(m => m.intent).join("; ");
-            const tip = document.createElement("div");
-            tip.className = "trace-tip";
-            tip.textContent = `↳ Трассировка к интервью: не уточнён факт — ${missedNames}`;
-            left.appendChild(tip);
-          } else if (fObj) {
-            const tip = document.createElement("div");
-            tip.className = "trace-tip";
-            tip.textContent = `↳ Факт в интервью раскрыт, но неверно перенесён в таблицу правил`;
-            left.appendChild(tip);
+        const orderedOutcomes = [...res.test_outcomes].sort((a, b) => Number(a.passed) - Number(b.passed));
+        orderedOutcomes.forEach(t => {
+          const marginLabel = t.margin === null ? "Маржа не указана" : `Маржа ${t.margin}%`;
+          const actMeta = verdictMeta(t.actual);
+          const expMeta = verdictMeta(t.expected);
+
+          if (t.passed) {
+            const card = document.createElement("div");
+            card.className = "test-card pass-row";
+
+            const left = document.createElement("div");
+            left.className = "test-main-inline";
+            left.innerHTML = `<span class="dot-mark pass">✓</span><span class="test-heading">${t.title || t.note}</span><span class="param-tags"><span class="param-tag">Скидка ${t.discount}%</span><span class="param-tag">${marginLabel}</span></span>`;
+
+            const right = document.createElement("div");
+            right.innerHTML = `<span class="verdict-pill ${actMeta.cls}">${actMeta.label}</span>`;
+            card.append(left, right);
+            list.appendChild(card);
+            return;
           }
 
-          const right = document.createElement("div");
-          right.style.textAlign = "right";
-          right.style.whiteSpace = "nowrap";
-          right.innerHTML = t.passed
-            ? `<strong style="color:var(--green)">OK (${t.actual})</strong>`
-            : `<strong style="color:var(--red)">${t.actual} ≠ ${t.expected}</strong>`;
+          const card = document.createElement("div");
+          card.className = "test-card fail";
 
-          row.append(left, right);
-          list.appendChild(row);
+          const top = document.createElement("div");
+          top.className = "test-top";
+
+          const heading = document.createElement("div");
+          heading.className = "test-heading";
+          heading.innerHTML = `<span class="dot-mark fail">!</span><span>${t.title || t.note}</span>`;
+
+          const tags = document.createElement("div");
+          tags.className = "param-tags";
+          tags.innerHTML = `<span class="param-tag">Скидка ${t.discount}%</span><span class="param-tag">${marginLabel}</span>`;
+          top.append(heading, tags);
+
+          const note = document.createElement("div");
+          note.className = "test-note";
+          note.textContent = t.note;
+
+          const verdicts = document.createElement("div");
+          verdicts.className = "verdict-row";
+          verdicts.innerHTML = `<span>Ожидалось:</span> <span class="verdict-pill ${expMeta.cls}">${expMeta.label}</span> <span>Получено:</span> <span class="verdict-pill ${actMeta.cls}">${actMeta.label}</span>`;
+
+          card.append(top, note, verdicts);
+
+          const fObj = failById[t.test_id];
+          if (fObj) {
+            const tip = document.createElement("div");
+            tip.className = "trace-tip";
+            if (fObj.missed_in_interview && fObj.missed_in_interview.length > 0) {
+              const missedNames = fObj.missed_in_interview.map(m => `«${m.intent}»`).join(", ");
+              tip.textContent = `Причина расхождения: в диалоге не уточнён вопрос ${missedNames}.`;
+            } else {
+              tip.textContent = "Причина расхождения: требование уже выяснено в диалоге, но неточно перенесено в таблицу.";
+            }
+            card.appendChild(tip);
+          }
+
+          list.appendChild(card);
         });
 
         drawHeatmap(res.heatmap, rep.failures);
@@ -722,49 +1713,111 @@
       }
     }
 
+    function switchTab(name) {
+      const isResults = name === "results";
+      document.getElementById("tab-results-btn").classList.toggle("active", isResults);
+      document.getElementById("tab-map-btn").classList.toggle("active", !isResults);
+      document.getElementById("tab-results").classList.toggle("active", isResults);
+      document.getElementById("tab-map").classList.toggle("active", !isResults);
+      if (!isResults && lastHeatmapData.length > 0) {
+        drawHeatmap(lastHeatmapData, lastFailuresData);
+      }
+    }
+
+    function bindCanvasHover() {
+      const canvas = document.getElementById("heatmap");
+      const info = document.getElementById("map-hover-info");
+      canvas.addEventListener("mousemove", ev => {
+        if (!lastHeatmapData.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (ev.clientX - rect.left) * scaleX;
+        const my = (ev.clientY - rect.top) * scaleY;
+        const padL = 44, padB = 30, padT = 12, padR = 16;
+        const cw = (canvas.width - padL - padR) / 17;
+        const ch = (canvas.height - padT - padB) / 25;
+        const d = Math.floor((mx - padL) / cw);
+        const m = 24 - Math.floor((my - padT) / ch);
+        if (d < 0 || d > 16 || m < 0 || m > 24) return;
+        const cell = lastHeatmapData.find(c => c.d === d && c.m === m);
+        if (!cell) return;
+        const vm = cell.conflict ? { label: "Конфликт правил" } : verdictMeta(cell.verdict);
+        info.textContent = `Точка: скидка ${d}%, маржа ${m}% → ${vm.label}`;
+      });
+    }
+
+    async function activateMode(mode) {
+      if (mode === "cr") {
+        const res = await api("/api/change-request", "POST", {});
+        renderFactGraph(res.fact_graph);
+        document.getElementById("test-suite").value = "cr_v2";
+        appendChat("Поступили новые вводные от руководства: условия по максимальной скидке изменились. Уточните актуальный порог в диалоге и обновите таблицу правил.", "notice");
+        await runVerify();
+      } else {
+        document.getElementById("test-suite").value = "v1";
+        await runVerify();
+      }
+    }
+
     async function init() {
       appState = await api("/api/state");
       renderFactGraph(appState.fact_graph);
+
       if (Array.isArray(appState.fact_graph.history) && appState.fact_graph.history.length > 0) {
         appState.fact_graph.history.forEach(item => {
           appendChat(item.question, "user");
-          appendChat(item.reply, item.disclosed ? "bot" : "warn");
+          appendChat(item.reply, item.disclosed ? "client" : "notice");
         });
       }
 
-      const presetBar = document.getElementById("preset-bar");
+      const presetSelect = document.getElementById("preset-select");
       Object.entries(appState.presets).forEach(([key, preset]) => {
-        const b = document.createElement("button");
-        b.textContent = preset.label;
-        b.onclick = () => {
-          currentRules = JSON.parse(JSON.stringify(preset.rules));
-          document.getElementById("hit-policy").value = preset.hit_policy;
-          if (key === "reference_cr_v2") {
-            document.getElementById("test-suite").value = "cr_v2";
-          } else if (key === "reference_v1" || key === "buggy_lt10") {
-            document.getElementById("test-suite").value = "v1";
-          }
-          renderRules();
-          runVerify();
-        };
-        presetBar.appendChild(b);
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = preset.label;
+        presetSelect.appendChild(opt);
       });
 
-      // Start on flawed preset so counterexample traceability is immediately demonstrable
+      presetSelect.onchange = async () => {
+        const key = presetSelect.value;
+        const preset = appState.presets[key];
+        if (!preset) return;
+        currentRules = JSON.parse(JSON.stringify(preset.rules));
+        document.getElementById("hit-policy").value = preset.hit_policy;
+        if (key === "reference_cr_v2") {
+          document.getElementById("test-suite").value = "cr_v2";
+        } else {
+          document.getElementById("test-suite").value = "v1";
+        }
+        renderRules();
+        await runVerify();
+      };
+
+      // Load default flawed example to show boundary check clearly
       currentRules = JSON.parse(JSON.stringify(appState.presets.buggy_lt10.rules));
+      presetSelect.value = "buggy_lt10";
       renderRules();
       await runVerify();
+
+      document.getElementById("btn-facts-toggle").onclick = () => {
+        factsDrawerOpen = !factsDrawerOpen;
+        document.getElementById("facts-drawer").classList.toggle("open", factsDrawerOpen);
+        document.getElementById("facts-chevron").textContent = factsDrawerOpen ? "▴" : "▾";
+      };
 
       document.getElementById("btn-send").onclick = () => sendQuestion(document.getElementById("chat-input").value);
       document.getElementById("chat-input").addEventListener("keydown", e => {
         if (e.key === "Enter") sendQuestion(e.target.value);
       });
+
       document.querySelectorAll(".q-chip").forEach(btn => {
         btn.onclick = () => sendQuestion(btn.dataset.q);
       });
+
       document.getElementById("btn-add-rule").onclick = () => {
         currentRules.push({
-          rule_id: `R${currentRules.length + 1}_NEW`,
+          rule_id: `RULE_${currentRules.length + 1}`,
           priority: currentRules.length + 1,
           discount_op: "<=",
           discount_val: 10,
@@ -774,47 +1827,45 @@
         });
         renderRules();
       };
+
       document.getElementById("btn-verify").onclick = runVerify;
       document.getElementById("hit-policy").onchange = runVerify;
       document.getElementById("test-suite").onchange = runVerify;
 
-      document.getElementById("btn-cr").onclick = async () => {
-        const res = await api("/api/change-request", "POST", {});
-        renderFactGraph(res.fact_graph);
-        document.getElementById("test-suite").value = "cr_v2";
-        appendChat("⚠ Внимание: поступил Change Request от руководства! Уточните обновлённые правила в диалоге и переключите пакет тестов на Change Request v2.", "warn");
-        await runVerify();
-      };
+      document.getElementById("mode-base").onclick = () => activateMode("base");
+      document.getElementById("mode-cr").onclick = () => activateMode("cr");
+
+      document.getElementById("tab-results-btn").onclick = () => switchTab("results");
+      document.getElementById("tab-map-btn").onclick = () => switchTab("map");
 
       document.getElementById("btn-reset").onclick = async () => {
         const res = await api("/api/reset", "POST", {});
         document.getElementById("chat-box").innerHTML =
-          '<div class="msg bot">Интервью перезапущено. Задайте первый вопрос заказчику.</div>';
+          '<div class="msg-row client"><div class="avatar client">КД</div><div class="bubble">Диалог начат заново. Уточните правила согласования скидок и граничные значения.</div></div>';
+        document.getElementById("test-suite").value = "v1";
         renderFactGraph(res.fact_graph);
         await runVerify();
       };
 
-      // Optional browser speech recognition (Web Speech API)
+      bindCanvasHover();
+
+      // Web Speech API voice input
       const micBtn = document.getElementById("btn-mic");
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        micBtn.title = "Распознавание речи в браузере поддерживается в Chrome / Edge";
-      }
       micBtn.onclick = () => {
         if (!SpeechRec) {
-          appendChat("Браузерный микрофон (Web Speech API) недоступен в текущей среде — используйте текстовый ввод или откройте в Chrome/Edge.", "warn");
+          appendChat("Голосовой ввод в браузере поддерживается в актуальном Chrome или Edge — воспользуйтесь текстовым полем.", "notice");
           return;
         }
         const rec = new SpeechRec();
         rec.lang = "ru-RU";
         rec.interimResults = false;
-        micBtn.textContent = "⏺ Слушаю...";
+        micBtn.classList.add("recording");
         rec.onresult = ev => {
-          const spoken = ev.results[0][0].transcript;
-          sendQuestion(spoken);
+          sendQuestion(ev.results[0][0].transcript);
         };
-        rec.onerror = () => { micBtn.textContent = "🎤 Голос"; };
-        rec.onend = () => { micBtn.textContent = "🎤 Голос"; };
+        rec.onerror = () => { micBtn.classList.remove("recording"); };
+        rec.onend = () => { micBtn.classList.remove("recording"); };
         rec.start();
       };
     }
